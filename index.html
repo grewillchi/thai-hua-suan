@@ -210,7 +210,15 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    .footer { text-align: center; font-size: 0.78rem; color: var(--muted); margin-top: 12px; }
+    .map-link {
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.9rem; text-decoration: none; opacity: 0.85;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .map-link:hover { opacity: 1; transform: scale(1.15); }
+    .footer { text-align: center; font-size: 0.78rem; color: var(--muted); margin-top: 12px; line-height: 1.65; }
+    .footer a { color: var(--accent); text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
 
     @media (max-width: 820px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -338,7 +346,8 @@
 
     <footer class="footer">
       * 資料僅供參考，實際匯率以各換匯所與銀行現場臨櫃牌告為準。<br />
-      * 自動排程：台灣時間每日 08:05–22:05（每小時 1 次，GitHub Actions 自動更新）。
+      * 自動排程：台灣時間每日 08:05–22:05（每小時 1 次，GitHub Actions 自動更新）。<br />
+      * 台灣銀行備援資料來源：<a href="https://app.haotool.org/ratewise/" target="_blank" rel="noopener">HaoRate 匯率好工具</a>（Open Data API v3）、<a href="https://finmindtrade.com/" target="_blank" rel="noopener">FinMind Open Data</a>。
     </footer>
   </div>
 
@@ -617,10 +626,11 @@
             <td>
               <div class="ex-name">
                 ${r.url ? `<a href="${r.url}" target="_blank" rel="noopener">${r.name}</a>` : r.name}
+                ${r.map_url ? `<a class="map-link" href="${r.map_url}" target="_blank" rel="noopener" title="開啟 Google 地圖" aria-label="${r.name} Google 地圖">📍</a>` : ""}
                 ${isBest ? `<span class="badge badge-best">⭐ 最佳</span>` : ""}
                 ${r.category === "bank" ? `<span class="badge badge-bank">銀行基準</span>` : ""}
               </div>
-              ${r.denom ? `<span class="ts-sub">面額/別：${r.denom}</span>` : ""}
+              ${r.data_source ? `<span class="ts-sub">來源：${r.data_source}</span>` : ""}
             </td>
             <td class="num buy-val">${fmtRate(r.buy)}</td>
             <td class="num">${fmtRate(r.sell)}</td>
