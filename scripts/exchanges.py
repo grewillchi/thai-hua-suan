@@ -50,12 +50,14 @@ def make_result(
     sell: float | None,
     source_updated_at: str | None = None,
     denom: str | None = None,
+    data_source: str | None = None,
 ) -> dict[str, Any]:
     return {
         "buy": round(buy, 4) if buy is not None else None,
         "sell": round(sell, 4) if sell is not None else None,
         "source_updated_at": source_updated_at,
         "denom": None,
+        "data_source": data_source,
     }
 
 
@@ -160,18 +162,37 @@ def parse_grandsuperrich() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# 4. Siam Exchange (JSON API - HTTP)
+# 4. Siam Exchange (JSON API - HTTPS 優先 + 多端點備援 + 牌告時間 UTC+7 → UTC+8)
 # ---------------------------------------------------------------------------
 def parse_siam_exchange() -> dict[str, Any]:
-    url = "http://siamexchange.co.th/api/web/index.php?r=v1%2Fcurrency%2Flist"
-    rows = _http_get(url).json()
-    for row in rows:
-        if str(row.get("currency_name", "")).strip().upper() == "TWD":
-            return make_result(
-                buy=to_float(row.get("buying")),
-                sell=to_float(row.get("selling")),
-            )
-    raise ValueError("未找到 Siam Exchange TWD 匯率")
+    urls = (
+        "https://siamexchange.co.th/api/web/index.php?r=v1%2Fcurrency%2Flist",
+        "https://www.siamexchange.co.th/api/web/index.php?r=v1%2Fcurrency%2Flist",
+        "http://siamexchange.co.th/api/web/index.php?r=v1%2Fcurrency%2Flist",
+    )
+    last_err: Exception | None = None
+    for url in urls:
+        try:
+            rows = _http_get(url, timeout=12).json()
+            for row in rows:
+                if str(row.get("currency_name", "")).strip().upper() == "TWD":
+                    src_ts = None
+                    raw_ut = row.get("updated_at")
+                    if raw_ut:
+                        try:
+                            dt_th = datetime.strptime(str(raw_ut).strip(), "%Y-%m-%d %H:%M:%S").replace(tzinfo=TZ_TH)
+                            src_ts = dt_th.astimezone(TZ_TW).isoformat(timespec="seconds")
+                        except ValueError:
+                            src_ts = None
+                    return make_result(
+                        buy=to_float(row.get("buying")),
+                        sell=to_float(row.get("selling")),
+                        source_updated_at=src_ts,
+                    )
+            raise ValueError("未找到 Siam Exchange TWD 匯率")
+        except Exception as exc:  # noqa: BLE001
+            last_err = exc
+    raise RuntimeError(f"Siam Exchange 所有端點皆失敗：{last_err}")
 
 
 # ---------------------------------------------------------------------------
@@ -486,98 +507,147 @@ def parse_bangkok_bank() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# 15 & 16. 台灣銀行（官方 CSV 一次抓取同時產出現金與即期，取倒數）
+# 15 & 16. 台灣銀行（三層備援：BOT CSV → HaoRate Open Data v3 → FinMind API）
 # ---------------------------------------------------------------------------
-_BOT_CSV_CACHE: dict[str, Any] = {}
+_BOT_DATA_CACHE: dict[str, Any] = {}
 
 
-def _fetch_bot_thb_row() -> list[str]:
-    if "row" in _BOT_CSV_CACHE:
-        return _BOT_CSV_CACHE["row"]
-    url = "https://rate.bot.com.tw/xrt/flcsv/0/day"
-
-    def _parse_csv(text: str) -> list[str] | None:
-        reader = csv.reader(io.StringIO(text))
-        for row in reader:
-            if not row:
-                continue
-            code = row[0].lstrip("\ufeff").strip().strip('"').upper()
-            if code == "THB" and len(row) >= 14:
-                return row
+def _iso_to_tw(iso_str: str | None) -> str | None:
+    if not iso_str:
+        return None
+    try:
+        s = str(iso_str).strip().replace("Z", "+00:00")
+        return datetime.fromisoformat(s).astimezone(TZ_TW).isoformat(timespec="seconds")
+    except ValueError:
         return None
 
-    # 台灣銀行 CSV 對偽裝 Chrome UA 可能回傳 HTML 驗證頁；改用簡潔標準 User-Agent
-    import urllib.request
-    last_ct = None
-    last_snippet = ""
+
+def _fetch_bot_from_csv() -> dict[str, Any]:
+    url = "https://rate.bot.com.tw/xrt/flcsv/0/day"
     for ua in (
         "python-requests/2.31.0",
         "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)",
         DEFAULT_UA,
     ):
-        try:
-            resp = _http_get(
-                url,
-                headers={"User-Agent": ua, "Accept": "text/csv,text/plain,*/*"},
-                encoding="utf-8-sig",
-            )
-            last_ct = resp.headers.get("Content-Type")
-            last_snippet = (resp.text or "")[:120].replace("\n", " ")
-            row = _parse_csv(resp.text)
-            if row:
-                _BOT_CSV_CACHE["row"] = row
-                return row
-        except Exception:
-            pass
-        try:
-            req = urllib.request.Request(
-                url,
-                headers={"User-Agent": ua, "Accept": "text/csv,text/plain,*/*"},
-            )
-            with urllib.request.urlopen(req, timeout=15) as r:
-                body = r.read().decode("utf-8-sig", errors="replace")
-            row = _parse_csv(body)
-            if row:
-                _BOT_CSV_CACHE["row"] = row
-                return row
-        except Exception:
-            pass
+        resp = _http_get(
+            url,
+            headers={"User-Agent": ua, "Accept": "text/csv,text/plain,*/*"},
+            encoding="utf-8-sig",
+        )
+        reader = csv.reader(io.StringIO(resp.text))
+        for row in reader:
+            if not row:
+                continue
+            code = row[0].lstrip("\ufeff").strip().strip('"').upper()
+            if code == "THB" and len(row) >= 14:
+                cash_buy, cash_sell = to_float(row[2]), to_float(row[12])
+                spot_buy, spot_sell = to_float(row[3]), to_float(row[13])
+                if cash_buy and cash_sell and spot_buy and spot_sell:
+                    return {
+                        "cash": (cash_buy, cash_sell),
+                        "spot": (spot_buy, spot_sell),
+                        "source_updated_at": None,
+                        "data_source": "台灣銀行 CSV",
+                    }
+    raise ValueError("台灣銀行 CSV 中未找到有效 THB 匯率")
 
-    raise ValueError(f"台灣銀行 CSV 中未找到 THB（Content-Type={last_ct}, 開頭={last_snippet!r}）")
 
-    snippet = (resp.text or "")[:120].replace("\n", " ")
-    raise ValueError(f"台灣銀行 CSV 中未找到 THB（Content-Type={resp.headers.get('Content-Type')}, 開頭={snippet!r}）")
+def _fetch_bot_from_haorate() -> dict[str, Any]:
+    url = "https://app.haotool.org/ratewise/api/v3/summary.json"
+    payload = _http_get(url, headers={"Accept": "application/json"}, timeout=15).json()
+    cash_pair = None
+    spot_pair = None
+    src_ts = None
+    for board in payload.get("boards") or []:
+        if board.get("providerId") != "bot":
+            continue
+        thb = (board.get("rates") or {}).get("THB")
+        if not thb:
+            continue
+        b, s = to_float(thb.get("buy")), to_float(thb.get("sell"))
+        if not b or not s:
+            continue
+        dm = str(board.get("deliveryMethod", "")).lower()
+        if dm == "cash":
+            cash_pair = (b, s)
+            src_ts = src_ts or _iso_to_tw(board.get("sourcePublishedAt"))
+        elif dm in ("account", "spot"):
+            spot_pair = (b, s)
+            src_ts = src_ts or _iso_to_tw(board.get("sourcePublishedAt"))
+    if cash_pair and spot_pair:
+        return {
+            "cash": cash_pair,
+            "spot": spot_pair,
+            "source_updated_at": src_ts,
+            "data_source": "HaoRate 匯率好工具 v3",
+        }
+    raise ValueError("HaoRate v3 中未找到完整台灣銀行 THB 現金/即期匯率")
+
+
+def _fetch_bot_from_finmind() -> dict[str, Any]:
+    start_date = (datetime.now(TZ_TW) - timedelta(days=14)).strftime("%Y-%m-%d")
+    url = (
+        "https://api.finmindtrade.com/api/v4/data"
+        f"?dataset=TaiwanExchangeRate&data_id=THB&start_date={start_date}"
+    )
+    payload = _http_get(url, headers={"Accept": "application/json"}, timeout=15).json()
+    rows = payload.get("data") or []
+    for row in reversed(rows):
+        cb, cs = to_float(row.get("cash_buy")), to_float(row.get("cash_sell"))
+        sb, ss = to_float(row.get("spot_buy")), to_float(row.get("spot_sell"))
+        if cb and cs and sb and ss:
+            d = str(row.get("date", "")).strip()
+            src_ts = f"{d}T00:00:00+08:00" if re.match(r"^\d{4}-\d{2}-\d{2}$", d) else None
+            return {
+                "cash": (cb, cs),
+                "spot": (sb, ss),
+                "source_updated_at": src_ts,
+                "data_source": "FinMind API",
+            }
+    raise ValueError("FinMind API 中未找到有效 THB 匯率")
+
+
+def _fetch_bot_data() -> dict[str, Any]:
+    if "data" in _BOT_DATA_CACHE:
+        return _BOT_DATA_CACHE["data"]
+    errors: list[str] = []
+    for label, fn in (
+        ("BOT CSV", _fetch_bot_from_csv),
+        ("HaoRate v3", _fetch_bot_from_haorate),
+        ("FinMind", _fetch_bot_from_finmind),
+    ):
+        try:
+            data = fn()
+            _BOT_DATA_CACHE["data"] = data
+            return data
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"{label}: {type(exc).__name__}: {exc}")
+    raise RuntimeError("台灣銀行三層備援皆失敗 -> " + " | ".join(errors))
 
 
 def reset_caches() -> None:
-    _BOT_CSV_CACHE.clear()
+    _BOT_DATA_CACHE.clear()
 
 
 def parse_taiwan_bank_cash() -> dict[str, Any]:
-    row = _fetch_bot_thb_row()
-    # row[2] = 現金本行買入, row[12] = 現金本行賣出
-    bank_buy = to_float(row[2])
-    bank_sell = to_float(row[12])
-    if not bank_buy or not bank_sell:
-        raise ValueError("台灣銀行現金匯率無效")
+    data = _fetch_bot_data()
+    bank_buy, bank_sell = data["cash"]
     return make_result(
         buy=round(1.0 / bank_sell, 3),
         sell=round(1.0 / bank_buy, 3),
-        denom="現金",
+        source_updated_at=data.get("source_updated_at"),
+        data_source=data.get("data_source"),
     )
 
 
 def parse_taiwan_bank_spot() -> dict[str, Any]:
-    row = _fetch_bot_thb_row()
-    # row[3] = 即期本行買入, row[13] = 即期本行賣出
-    bank_buy = to_float(row[3])
-    bank_sell = to_float(row[13])
-    if not bank_buy or not bank_sell:
-        raise ValueError("台灣銀行即期匯率無效")
+    data = _fetch_bot_data()
+    bank_buy, bank_sell = data["spot"]
     return make_result(
         buy=round(1.0 / bank_sell, 3),
         sell=round(1.0 / bank_buy, 3),
-        denom="即期",
+        source_updated_at=data.get("source_updated_at"),
+        data_source=data.get("data_source"),
     )
 
 
@@ -587,6 +657,7 @@ def parse_taiwan_bank_spot() -> dict[str, Any]:
 EXCHANGES: list[dict[str, Any]] = [
     {
         "id": "superrich_green",
+        "map_url": "https://maps.app.goo.gl/5tyved3gXkTKLLBu9",
         "name": "Superrich綠色",
         "category": "exchange",
         "default_checked_bank": False,
@@ -596,14 +667,16 @@ EXCHANGES: list[dict[str, Any]] = [
     },
     {
         "id": "grandsuperrich",
+        "map_url": "https://maps.app.goo.gl/ERhYXjmEssqd5Pvo7",
         "name": "Grandsuperrich",
         "category": "exchange",
         "enabled": True,
-        "url": "https://www.grandsuperrich.com/rate_fordemo_v3.php",
+        "url": "https://www.grandsuperrich.com/",
         "fn": parse_grandsuperrich,
     },
     {
         "id": "linda_exchange",
+        "map_url": "https://www.google.com/maps/search/?api=1&query=Linda+Exchange+169+Pradipat+Rd+Bangkok",
         "name": "Linda Exchange",
         "category": "exchange",
         "enabled": True,
@@ -612,6 +685,7 @@ EXCHANGES: list[dict[str, Any]] = [
     },
     {
         "id": "siam_exchange",
+        "map_url": "https://www.google.com/maps/search/?api=1&query=Siam+Exchange+422/3+Phaya+Thai+Rd+Bangkok",
         "name": "Siam Exchange",
         "category": "exchange",
         "enabled": True,
@@ -620,6 +694,7 @@ EXCHANGES: list[dict[str, Any]] = [
     },
     {
         "id": "happyrich_l02",
+        "map_url": "https://www.google.com/maps/search/?api=1&query=HappyRich+Exchange+Suvarnabhumi+Airport+B1",
         "name": "HappyRich (L02)",
         "category": "exchange",
         "enabled": True,
@@ -628,6 +703,7 @@ EXCHANGES: list[dict[str, Any]] = [
     },
     {
         "id": "vasuexchange",
+        "map_url": "https://www.google.com/maps/search/?api=1&query=Vasu+Exchange+Sukhumvit+Soi+7/1+Bangkok",
         "name": "Vasu Exchange",
         "category": "exchange",
         "enabled": True,
@@ -636,6 +712,7 @@ EXCHANGES: list[dict[str, Any]] = [
     },
     {
         "id": "ratchada",
+        "map_url": "https://www.google.com/maps/search/?api=1&query=Ratchada+Exchange+78/13+Pracha+Rat+Bamphen+Rd+Bangkok",
         "name": "Ratchada Exchange",
         "category": "exchange",
         "enabled": True,
@@ -644,6 +721,7 @@ EXCHANGES: list[dict[str, Any]] = [
     },
     {
         "id": "oh_rich",
+        "map_url": "https://www.google.com/maps/search/?api=1&query=OH+RiCH+Superrich+Sindhorn+Tower+1+Bangkok",
         "name": "OH! Rich",
         "category": "exchange",
         "enabled": True,
@@ -652,6 +730,7 @@ EXCHANGES: list[dict[str, Any]] = [
     },
     {
         "id": "xone",
+        "map_url": "https://www.google.com/maps/search/?api=1&query=X-One+Currency+Exchange+149/7+Surawong+Rd+Bangkok",
         "name": "Xone",
         "category": "exchange",
         "enabled": True,
@@ -660,6 +739,7 @@ EXCHANGES: list[dict[str, Any]] = [
     },
     {
         "id": "twelvevictory",
+        "map_url": "https://www.google.com/maps/search/?api=1&query=Twelve+Victory+Exchange+231+Pradipat+Rd+Bangkok",
         "name": "Twelvevictory",
         "category": "exchange",
         "enabled": True,
@@ -668,6 +748,7 @@ EXCHANGES: list[dict[str, Any]] = [
     },
     {
         "id": "k79",
+        "map_url": "https://www.google.com/maps/search/?api=1&query=K79+Exchange+2063+Sukhumvit+Rd+Bangkok",
         "name": "k79",
         "category": "exchange",
         "enabled": True,
@@ -676,6 +757,7 @@ EXCHANGES: list[dict[str, Any]] = [
     },
     {
         "id": "superrich_orange",
+        "map_url": "https://maps.app.goo.gl/afKtm69hy7NYGCow8",
         "name": "Superrich Orange",
         "category": "exchange",
         "enabled": True,
@@ -684,6 +766,7 @@ EXCHANGES: list[dict[str, Any]] = [
     },
     {
         "id": "tt_exchange",
+        "map_url": "https://www.google.com/maps/search/?api=1&query=T.T.+Currency+Exchange+Pattaya+Headquarters",
         "name": "TTexchange",
         "category": "exchange",
         "enabled": True,
@@ -692,6 +775,7 @@ EXCHANGES: list[dict[str, Any]] = [
     },
     {
         "id": "bangkok_bank",
+        "map_url": "https://www.google.com/maps/search/?api=1&query=盤谷銀行+台北分行+台北市松江路121號",
         "name": "BangkokBank",
         "category": "bank",
         "enabled": True,
@@ -700,6 +784,7 @@ EXCHANGES: list[dict[str, Any]] = [
     },
     {
         "id": "taiwan_bank_cash",
+        "map_url": "https://www.google.com/maps/search/?api=1&query=台灣銀行+總行+台北市重慶南路一段120號",
         "name": "台灣銀行（現金）",
         "category": "bank",
         "enabled": True,
@@ -708,6 +793,7 @@ EXCHANGES: list[dict[str, Any]] = [
     },
     {
         "id": "taiwan_bank_spot",
+        "map_url": "https://www.google.com/maps/search/?api=1&query=台灣銀行+總行+台北市重慶南路一段120號",
         "name": "台灣銀行（即期）",
         "category": "bank",
         "enabled": True,

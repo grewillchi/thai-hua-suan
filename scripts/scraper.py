@@ -190,8 +190,10 @@ def main() -> int:
                 "spread": spread,
                 "denom": res.get("denom"),
                 "url": entry.get("url"),
+                "map_url": entry.get("map_url"),
                 "crawled_at": now_iso,
                 "source_updated_at": res.get("source_updated_at"),
+                "data_source": res.get("data_source"),
                 "status": "ok",
             }
             rates_out.append(record)
@@ -205,7 +207,8 @@ def main() -> int:
             new_history_records.append(
                 {"t": now_str, "id": eid, "b": buy, "s": sell}
             )
-            print(f"[OK] {name}: buy={buy} sell={sell}")
+            src_tag = f" [src={res.get('data_source')}]" if res.get("data_source") else ""
+            print(f"[OK] {name}: buy={buy} sell={sell}{src_tag}")
         else:
             prev = prev_map.get(eid)
             prev_ok = (prev_status.get(eid) or {}).get("last_ok_at")
