@@ -157,7 +157,7 @@
     .ts-sub { display: block; font-size: 0.72rem; color: var(--muted); }
 
     /* Vertical Share Card (off-screen rendered at 2x by html2canvas) */
-    #share-card-host { position: fixed; left: -9999px; top: 0; width: 420px; z-index: -1; }
+    #share-card-host { position: absolute; left: -9999px; top: 0; width: 420px; overflow: visible; z-index: -1; pointer-events: none; }
     .share-card {
       width: 420px; padding: 20px 18px; border-radius: 20px;
       background: linear-gradient(160deg, #0f172a 0%, #111827 60%, #0b1120 100%);
@@ -174,10 +174,10 @@
     .sc-kpi .lbl { font-size: 10px; color: #94a3b8; }
     .sc-kpi .val { font-size: 20px; font-weight: 800; color: #4ade80; }
     .sc-kpi .sub { font-size: 10px; color: #cbd5e1; }
-    .sc-list { display: flex; flex-direction: column; gap: 5px; }
+    .sc-list { display: flex; flex-direction: column; gap: 4px; }
     .sc-row {
-      display: grid; grid-template-columns: 1.5fr 0.7fr 0.7fr 0.9fr; align-items: center;
-      padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.04); font-size: 12px;
+      display: grid; grid-template-columns: 1.55fr 0.7fr 0.7fr 0.85fr; align-items: center;
+      padding: 5px 8px; border-radius: 8px; background: rgba(255,255,255,0.04); font-size: 11.5px;
     }
     .sc-row.hdr { background: transparent; color: #94a3b8; font-size: 10px; padding-bottom: 2px; }
     .sc-row.top { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.3); }
@@ -866,11 +866,11 @@
         $("scVsBot").textContent = "以最高買入計算";
       }
 
-      const topRows = (data.rates || []).slice(0, 12);
+      const allRows = data.rates || [];
       const bestRate = bb?.rate;
       const html = [
         `<div class="sc-row hdr"><span>換匯所</span><span class="sc-num">Buy</span><span class="sc-num">Sell</span><span class="sc-num">1萬TWD</span></div>`,
-        ...topRows.map((r) => {
+        ...allRows.map((r) => {
           const isTop = r.category !== "bank" && r.buy === bestRate;
           return `<div class="sc-row ${isTop ? "top" : ""}">
             <span>${isTop ? "⭐ " : ""}${r.name}</span>
@@ -910,9 +910,20 @@
       const stamp = (state.latest.updated_at || "").slice(0, 10) || "today";
       const filename = `thai-hua-suan-${stamp}.png`;
       let canvas;
+      // 等待版面完成重算，確保 16 筆完整高度都被量測到
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const card = $("shareCard");
+      const cardW = card.offsetWidth || 420;
+      const cardH = Math.ceil(card.scrollHeight);
       try {
-        canvas = await html2canvas($("shareCard"), {
+        canvas = await html2canvas(card, {
           scale: 2,
+          width: cardW,
+          height: cardH,
+          windowWidth: Math.max(cardW + 40, document.documentElement.clientWidth),
+          windowHeight: Math.max(cardH + 80, window.innerHeight),
+          scrollX: 0,
+          scrollY: 0,
           backgroundColor: null,
           useCORS: true,
         });
