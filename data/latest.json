@@ -1,18 +1,18 @@
 {
-  "updated_at": "2026-12-27T22:26:42+08:00",
+  "updated_at": "2026-12-27T22:37:43+08:00",
   "base_currency": "TWD",
   "quote_currency": "THB",
   "total_series": 14,
-  "ok_count": 12,
+  "ok_count": 13,
   "best_buy": {
     "id": "superrich_green",
     "name": "Superrich綠色",
     "rate": 1.02
   },
   "best_sell": {
-    "id": "vasuexchange",
-    "name": "Vasu Exchange",
-    "rate": 1.015
+    "id": "happyrich_l02",
+    "name": "HappyRich (L02)",
+    "rate": 1.028
   },
   "rates": [
     {
@@ -23,9 +23,9 @@
       "buy": 1.02,
       "sell": 1.03,
       "spread": 0.01,
-      "denom": "TWD",
+      "denom": null,
       "url": "https://www.superrichthailand.com/#!/th/exchange",
-      "crawled_at": "2026-12-27T22:26:42+08:00",
+      "crawled_at": "2026-12-27T22:37:43+08:00",
       "source_updated_at": null,
       "status": "ok"
     },
@@ -39,7 +39,7 @@
       "spread": 0.01,
       "denom": null,
       "url": "https://www.grandsuperrich.com/rate_fordemo_v3.php",
-      "crawled_at": "2026-12-27T22:26:42+08:00",
+      "crawled_at": "2026-12-27T22:37:43+08:00",
       "source_updated_at": null,
       "status": "ok"
     },
@@ -53,7 +53,7 @@
       "spread": 0.01,
       "denom": null,
       "url": "https://www.lindaexchange.com/EN/exchange",
-      "crawled_at": "2026-12-27T22:26:42+08:00",
+      "crawled_at": "2026-12-27T22:37:43+08:00",
       "source_updated_at": null,
       "status": "ok"
     },
@@ -65,9 +65,9 @@
       "buy": 1.02,
       "sell": 1.03,
       "spread": 0.01,
-      "denom": "2000-100",
+      "denom": null,
       "url": "https://www.ohrich.com/rate/",
-      "crawled_at": "2026-12-27T22:26:42+08:00",
+      "crawled_at": "2026-12-27T22:37:43+08:00",
       "source_updated_at": null,
       "status": "ok"
     },
@@ -83,7 +83,7 @@
       "url": "http://siamexchange.co.th/",
       "crawled_at": "2026-12-27T22:26:42+08:00",
       "source_updated_at": null,
-      "status": "ok"
+      "status": "stale"
     },
     {
       "id": "happyrich_l02",
@@ -93,10 +93,24 @@
       "buy": 1.017,
       "sell": 1.028,
       "spread": 0.011,
-      "denom": "2,000-100",
+      "denom": null,
       "url": "https://happyrich.co.th/rates?location=L02",
-      "crawled_at": "2026-12-27T22:26:42+08:00",
+      "crawled_at": "2026-12-27T22:37:43+08:00",
       "source_updated_at": "2026-12-27T10:14:33+08:00",
+      "status": "ok"
+    },
+    {
+      "id": "vasuexchange",
+      "name": "Vasu Exchange",
+      "category": "exchange",
+      "currency": "TWD",
+      "buy": 1.01,
+      "sell": 1.03,
+      "spread": 0.02,
+      "denom": null,
+      "url": "https://www.vasuexchange.co.th/",
+      "crawled_at": "2026-12-27T22:37:43+08:00",
+      "source_updated_at": "2026-12-26T13:13:00+08:00",
       "status": "ok"
     },
     {
@@ -109,9 +123,9 @@
       "spread": 0.02,
       "denom": null,
       "url": "https://ratchadaexchange.shop/",
-      "crawled_at": "2026-11-10T22:18:22+08:00",
+      "crawled_at": "2026-12-27T22:37:43+08:00",
       "source_updated_at": null,
-      "status": "stale"
+      "status": "ok"
     },
     {
       "id": "xone",
@@ -123,7 +137,7 @@
       "spread": 0.025,
       "denom": null,
       "url": "https://www.x-one.co.th/",
-      "crawled_at": "2026-12-27T22:26:42+08:00",
+      "crawled_at": "2026-12-27T22:37:43+08:00",
       "source_updated_at": null,
       "status": "ok"
     },
@@ -137,7 +151,7 @@
       "spread": 0.025,
       "denom": null,
       "url": "https://www.twelvevictory.com/en/exchange",
-      "crawled_at": "2026-12-27T22:26:42+08:00",
+      "crawled_at": "2026-12-27T22:37:43+08:00",
       "source_updated_at": null,
       "status": "ok"
     },
@@ -151,7 +165,7 @@
       "spread": 0.03,
       "denom": null,
       "url": "https://www.k79exchange.com/",
-      "crawled_at": "2026-12-27T22:26:42+08:00",
+      "crawled_at": "2026-12-27T22:37:43+08:00",
       "source_updated_at": null,
       "status": "ok"
     },
@@ -163,25 +177,11 @@
       "buy": 0.995,
       "sell": 1.03,
       "spread": 0.035,
-      "denom": "1000-100",
+      "denom": null,
       "url": "https://www.superrich1965.com/en/exchange-rate",
-      "crawled_at": "2026-12-27T22:26:42+08:00",
+      "crawled_at": "2026-12-27T22:37:43+08:00",
       "source_updated_at": "2026-12-27T11:18:35+08:00",
       "status": "ok"
-    },
-    {
-      "id": "vasuexchange",
-      "name": "Vasu Exchange",
-      "category": "exchange",
-      "currency": "TWD",
-      "buy": 0.99,
-      "sell": 1.015,
-      "spread": 0.025,
-      "denom": null,
-      "url": "https://www.vasuexchange.co.th/",
-      "crawled_at": "2025-04-19T01:18:12+08:00",
-      "source_updated_at": null,
-      "status": "stale"
     },
     {
       "id": "tt_exchange",
@@ -193,7 +193,7 @@
       "spread": 0.145,
       "denom": null,
       "url": "https://ttexchange.com/",
-      "crawled_at": "2026-12-27T22:26:42+08:00",
+      "crawled_at": "2026-12-27T22:37:43+08:00",
       "source_updated_at": null,
       "status": "ok"
     },
@@ -207,7 +207,7 @@
       "spread": 0.191,
       "denom": null,
       "url": "http://www.bbl.com.tw/exrate.asp",
-      "crawled_at": "2026-12-27T22:26:42+08:00",
+      "crawled_at": "2026-12-27T22:37:43+08:00",
       "source_updated_at": null,
       "status": "ok"
     }
