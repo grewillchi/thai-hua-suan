@@ -184,6 +184,23 @@
     .sc-num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
     .sc-foot { margin-top: 12px; font-size: 10px; color: #64748b; text-align: center; }
 
+    /* Share Preview Modal (fallback for manual copy / download) */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 440px; max-height: 92vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .modal-title { font-size: 0.96rem; font-weight: 700; }
+    .modal-hint { font-size: 0.8rem; color: var(--muted); }
+    .modal-img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); display: block; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+
     /* Toast */
     .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
@@ -212,7 +229,7 @@
       </div>
       <div class="header-actions">
         <button class="btn" id="btnCopy">📋 複製摘要</button>
-        <button class="btn btn-primary" id="btnSharePng">📸 下載圖卡</button>
+        <button class="btn btn-primary" id="btnSharePng">📸 複製圖卡</button>
         <button class="btn" id="btnTheme" title="切換深／淺色">🌙 深色</button>
       </div>
     </header>
@@ -349,6 +366,22 @@
       </div>
       <div class="sc-list" id="scList"></div>
       <div class="sc-foot">thai-hua-suan · 僅供參考，實際匯率以現場臨櫃為準</div>
+    </div>
+  </div>
+
+  <!-- Share Preview Modal -->
+  <div class="modal-backdrop" id="shareModal" role="dialog" aria-modal="true" aria-label="圖卡預覽">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title">📋 手動複製圖卡</div>
+        <button class="btn btn-sm" id="btnCloseModal" type="button">✕ 關閉</button>
+      </div>
+      <div class="modal-hint">目前瀏覽器不支援直接寫入圖片剪貼簿。請<strong>長按圖片</strong>（手機／iPad）或<strong>按右鍵 → 複製影像</strong>（電腦），或點下方按鈕下載。</div>
+      <img id="sharePreviewImg" class="modal-img" alt="泰划算匯率比較圖卡" />
+      <div class="modal-actions">
+        <button class="btn btn-sm" id="btnCloseModal2" type="button">關閉</button>
+        <button class="btn btn-sm btn-primary" id="btnFallbackDownload" type="button">⬇️ 下載 PNG</button>
+      </div>
     </div>
   </div>
 
@@ -840,23 +873,67 @@
       $("scList").innerHTML = html;
     }
 
+    let lastShareDataUrl = null;
+    let lastShareFilename = "thai-hua-suan.png";
+
+    function triggerDownload(dataUrl, filename) {
+      const link = document.createElement("a");
+      link.download = filename;
+      link.href = dataUrl;
+      link.click();
+    }
+
+    function openShareModal(dataUrl, filename) {
+      lastShareDataUrl = dataUrl;
+      lastShareFilename = filename;
+      $("sharePreviewImg").src = dataUrl;
+      $("shareModal").classList.add("show");
+    }
+
+    function closeShareModal() {
+      $("shareModal").classList.remove("show");
+    }
+
     async function downloadSharePng() {
       if (!state.latest) return;
       populateShareCard();
+      const stamp = (state.latest.updated_at || "").slice(0, 10) || "today";
+      const filename = `thai-hua-suan-${stamp}.png`;
+      let canvas;
       try {
-        const canvas = await html2canvas($("shareCard"), {
+        canvas = await html2canvas($("shareCard"), {
           scale: 2,
           backgroundColor: null,
           useCORS: true,
         });
-        const link = document.createElement("a");
-        const stamp = (state.latest.updated_at || "").slice(0, 10) || "today";
-        link.download = `thai-hua-suan-${stamp}.png`;
-        link.href = canvas.toDataURL("image/png");
-        link.click();
-        showToast("已下載直式比較圖卡 (2x PNG)");
       } catch (e) {
         showToast("產生圖卡失敗，請稍後再試");
+        return;
+      }
+
+      // 第 1 順位：嘗試直接複製 PNG 到剪貼簿
+      try {
+        if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+          if (blob) {
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+            showToast("✅ 已複製圖卡，可直接貼上分享！");
+            return;
+          }
+        }
+      } catch (err) {
+        // 瀏覽器權限或平台不支援，自動進入第 2 順位
+      }
+
+      // 第 2 順位：開啟圖卡預覽視窗供手動長按／右鍵複製（內附下載按鈕作為第 3 順位）
+      const dataUrl = canvas.toDataURL("image/png");
+      try {
+        openShareModal(dataUrl, filename);
+        showToast("已開啟圖卡預覽，請長按或右鍵複製");
+      } catch (err) {
+        // 第 3 順位（最後辦法）：直接下載 PNG
+        triggerDownload(dataUrl, filename);
+        showToast("已改為下載圖卡 (2x PNG)");
       }
     }
 
@@ -890,6 +967,20 @@
     });
     $("btnCopy").addEventListener("click", copyTextSummary);
     $("btnSharePng").addEventListener("click", downloadSharePng);
+    $("btnCloseModal").addEventListener("click", closeShareModal);
+    $("btnCloseModal2").addEventListener("click", closeShareModal);
+    $("shareModal").addEventListener("click", (e) => {
+      if (e.target === $("shareModal")) closeShareModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeShareModal();
+    });
+    $("btnFallbackDownload").addEventListener("click", () => {
+      if (lastShareDataUrl) {
+        triggerDownload(lastShareDataUrl, lastShareFilename);
+        showToast("已下載直式比較圖卡 (2x PNG)");
+      }
+    });
 
     $("inputTwd").addEventListener("input", (e) => {
       syncCalculatorFromTwd(e.target.value);
