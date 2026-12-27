@@ -1,0 +1,119 @@
+{
+  "updated_at": "2026-12-27T18:18:17+08:00",
+  "ok_count": 12,
+  "total_enabled": 16,
+  "items": {
+    "siam_exchange": {
+      "name": "Siam Exchange",
+      "status": "ok",
+      "last_ok_at": "2026-12-27T18:18:05+08:00",
+      "last_attempt_at": "2026-12-27T18:18:05+08:00",
+      "error": null
+    },
+    "xone": {
+      "name": "Xone",
+      "status": "ok",
+      "last_ok_at": "2026-12-27T18:18:07+08:00",
+      "last_attempt_at": "2026-12-27T18:18:07+08:00",
+      "error": null
+    },
+    "grandsuperrich": {
+      "name": "Grandsuperrich",
+      "status": "ok",
+      "last_ok_at": "2026-12-27T18:18:03+08:00",
+      "last_attempt_at": "2026-12-27T18:18:03+08:00",
+      "error": null
+    },
+    "ratchada": {
+      "name": "Ratchada Exchange",
+      "status": "ok",
+      "last_ok_at": "2026-11-10T22:18:22+08:00",
+      "last_attempt_at": "2026-11-10T22:18:22+08:00",
+      "error": null
+    },
+    "vasuexchange": {
+      "name": "Vasu Exchange",
+      "status": "ok",
+      "last_ok_at": "2025-04-19T01:18:12+08:00",
+      "last_attempt_at": "2025-04-19T01:18:12+08:00",
+      "error": null
+    },
+    "linda_exchange": {
+      "name": "Linda Exchange",
+      "status": "ok",
+      "last_ok_at": "2026-12-27T18:18:10+08:00",
+      "last_attempt_at": "2026-12-27T18:18:10+08:00",
+      "error": null
+    },
+    "k79": {
+      "name": "k79",
+      "status": "ok",
+      "last_ok_at": "2026-12-27T18:18:13+08:00",
+      "last_attempt_at": "2026-12-27T18:18:13+08:00",
+      "error": null
+    },
+    "twelvevictory": {
+      "name": "Twelvevictory",
+      "status": "ok",
+      "last_ok_at": "2026-12-27T18:18:15+08:00",
+      "last_attempt_at": "2026-12-27T18:18:15+08:00",
+      "error": null
+    },
+    "tt_exchange": {
+      "name": "TTexchange",
+      "status": "ok",
+      "last_ok_at": "2026-12-27T18:18:16+08:00",
+      "last_attempt_at": "2026-12-27T18:18:16+08:00",
+      "error": null
+    },
+    "superrich_green": {
+      "name": "Superrich綠色",
+      "status": "ok",
+      "last_ok_at": "2026-12-27T18:18:01+08:00",
+      "last_attempt_at": "2026-12-27T18:18:01+08:00",
+      "error": null
+    },
+    "bangkok_bank": {
+      "name": "BangkokBank",
+      "status": "ok",
+      "last_ok_at": "2026-12-27T18:18:17+08:00",
+      "last_attempt_at": "2026-12-27T18:18:17+08:00",
+      "error": null
+    },
+    "oh_rich": {
+      "name": "OH! Rich",
+      "status": "ok",
+      "last_ok_at": "2026-12-27T18:18:02+08:00",
+      "last_attempt_at": "2026-12-27T18:18:02+08:00",
+      "error": null
+    },
+    "happyrich_l02": {
+      "name": "HappyRich (L02)",
+      "status": "pending",
+      "last_ok_at": null,
+      "last_attempt_at": null,
+      "error": "等待 GitHub Actions 首次執行抓取"
+    },
+    "superrich_orange": {
+      "name": "Superrich Orange",
+      "status": "pending",
+      "last_ok_at": null,
+      "last_attempt_at": null,
+      "error": "等待 GitHub Actions 首次執行抓取"
+    },
+    "taiwan_bank_cash": {
+      "name": "台灣銀行（現金）",
+      "status": "pending",
+      "last_ok_at": null,
+      "last_attempt_at": null,
+      "error": "等待 GitHub Actions 首次執行抓取"
+    },
+    "taiwan_bank_spot": {
+      "name": "台灣銀行（即期）",
+      "status": "pending",
+      "last_ok_at": null,
+      "last_attempt_at": null,
+      "error": "等待 GitHub Actions 首次執行抓取"
+    }
+  }
+}

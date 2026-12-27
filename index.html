@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>泰划算｜泰國換匯即時比較</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --surface-2: #1b2434;
+      --border: #263248;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.14);
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.15);
+      --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.14);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --radius: 14px;
+    }
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #16a34a;
+      --accent-soft: rgba(22, 163, 74, 0.12);
+      --gold: #d97706;
+      --gold-soft: rgba(217, 119, 6, 0.12);
+      --blue: #0284c7;
+      --blue-soft: rgba(2, 132, 199, 0.12);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.1);
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 16px 16px 48px; }
+
+    /* Header */
+    .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .brand h1 { margin: 0; font-size: 1.4rem; letter-spacing: 0.01em; display: flex; align-items: center; gap: 8px; }
+    .brand .sub { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; transition: transform .12s, background .15s, border-color .15s;
+      font-family: inherit;
+    }
+    .btn:hover { background: var(--surface-2); border-color: var(--muted); }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #04130a; }
+    .btn-primary:hover { filter: brightness(1.06); background: var(--accent); border-color: var(--accent); }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .btn.active { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+
+    /* Banner */
+    .banner {
+      display: none; margin-bottom: 16px; padding: 12px 14px; border-radius: 12px;
+      background: var(--gold-soft); border: 1px solid rgba(245, 158, 11, 0.35); color: var(--text); font-size: 0.88rem;
+    }
+    .banner.show { display: block; }
+    .banner code { background: rgba(0,0,0,0.25); padding: 2px 6px; border-radius: 6px; font-size: 0.84rem; }
+
+    /* KPI Strip */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px 16px; box-shadow: var(--shadow);
+    }
+    .kpi .label { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi .value { font-size: 1.55rem; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi .value.best { color: var(--accent); }
+    .kpi .value.gold { color: var(--gold); }
+    .kpi .meta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Card */
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow);
+    }
+    .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .card-title { margin: 0; font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .card-hint { font-size: 0.8rem; color: var(--muted); }
+
+    /* Converter */
+    .calc-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: end; }
+    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .field input {
+      width: 100%; padding: 11px 12px; font-size: 1.15rem; font-weight: 700;
+      font-variant-numeric: tabular-nums; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); outline: none;
+    }
+    .field input:focus { border-color: var(--blue); }
+    .quick-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+    .quick-summary { margin-left: auto; font-size: 0.85rem; color: var(--muted); }
+    .quick-summary strong { color: var(--accent); font-variant-numeric: tabular-nums; }
+
+    /* Chart controls */
+    .controls-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .range-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--muted); font-size: 0.78rem; font-weight: 600; cursor: pointer; user-select: none;
+      transition: all .15s;
+    }
+    .chip .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; opacity: 0.45; }
+    .chip.on { color: var(--text); border-color: rgba(255,255,255,0.28); background: var(--surface); }
+    [data-theme="light"] .chip.on { border-color: #94a3b8; background: #ffffff; }
+    .chip.on .dot { opacity: 1; }
+    .chip.bank { border-style: dashed; }
+    .chart-wrap { position: relative; height: 320px; width: 100%; }
+
+    /* Table */
+    .table-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .search-input {
+      padding: 7px 11px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 0.85rem; min-width: 170px;
+    }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; min-width: 660px; font-variant-numeric: tabular-nums; }
+    th, td { padding: 10px 10px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    th { font-size: 0.78rem; color: var(--muted); font-weight: 700; cursor: pointer; user-select: none; white-space: nowrap; }
+    th:hover { color: var(--text); }
+    th.num, td.num { text-align: right; }
+    tr.is-best { background: var(--accent-soft); }
+    tr.is-bank { opacity: 0.92; }
+    .ex-name { font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .badge {
+      display: inline-block; padding: 1px 6px; border-radius: 6px; font-size: 0.7rem; font-weight: 700;
+    }
+    .badge-best { background: var(--gold-soft); color: var(--gold); }
+    .badge-bank { background: var(--blue-soft); color: var(--blue); }
+    .badge-ok { background: var(--accent-soft); color: var(--accent); }
+    .badge-stale { background: var(--gold-soft); color: var(--gold); }
+    .badge-pending { background: rgba(148,163,184,0.18); color: var(--muted); }
+    .badge-error { background: var(--red-soft); color: var(--red); }
+    .buy-val { font-weight: 800; font-size: 0.96rem; color: var(--accent); }
+    .calc-col { color: var(--text); font-weight: 600; }
+    .ts-sub { display: block; font-size: 0.72rem; color: var(--muted); }
+
+    /* Vertical Share Card (off-screen rendered at 2x by html2canvas) */
+    #share-card-host { position: fixed; left: -9999px; top: 0; width: 420px; z-index: -1; }
+    .share-card {
+      width: 420px; padding: 20px 18px; border-radius: 20px;
+      background: linear-gradient(160deg, #0f172a 0%, #111827 60%, #0b1120 100%);
+      color: #f8fafc; border: 1px solid #334155; font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+    .sc-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .sc-title { font-size: 18px; font-weight: 800; }
+    .sc-date { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .sc-kpi {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;
+      background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 12px; padding: 10px 12px;
+    }
+    .sc-kpi .lbl { font-size: 10px; color: #94a3b8; }
+    .sc-kpi .val { font-size: 20px; font-weight: 800; color: #4ade80; }
+    .sc-kpi .sub { font-size: 10px; color: #cbd5e1; }
+    .sc-list { display: flex; flex-direction: column; gap: 5px; }
+    .sc-row {
+      display: grid; grid-template-columns: 1.5fr 0.7fr 0.7fr 0.9fr; align-items: center;
+      padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.04); font-size: 12px;
+    }
+    .sc-row.hdr { background: transparent; color: #94a3b8; font-size: 10px; padding-bottom: 2px; }
+    .sc-row.top { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .sc-num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+    .sc-foot { margin-top: 12px; font-size: 10px; color: #64748b; text-align: center; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #1e293b; color: #f8fafc; border: 1px solid #475569; padding: 9px 16px;
+      border-radius: 999px; font-size: 0.85rem; font-weight: 600; opacity: 0; pointer-events: none;
+      transition: all .2s; z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .footer { text-align: center; font-size: 0.78rem; color: var(--muted); margin-top: 12px; }
+
+    @media (max-width: 820px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .calc-grid { grid-template-columns: 1fr; }
+      .quick-summary { margin-left: 0; width: 100%; }
+      .chart-wrap { height: 270px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <h1>🇹🇭 泰划算｜泰國換匯即時比較</h1>
+        <div class="sub">15 家機構 / 16 筆牌告 · 統一基準：1 TWD 可換泰銖（Buy 越高越划算）</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn" id="btnCopy">📋 複製摘要</button>
+        <button class="btn btn-primary" id="btnSharePng">📸 下載圖卡</button>
+        <button class="btn" id="btnTheme" title="切換深／淺色">🌙 深色</button>
+      </div>
+    </header>
+
+    <div class="banner" id="errorBanner"></div>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="label">最佳買入 (TWD → THB)</div>
+        <div class="value best" id="kpiBestBuy">—</div>
+        <div class="meta" id="kpiBestBuyMeta">載入中...</div>
+      </div>
+      <div class="kpi">
+        <div class="label">最佳賣出 (THB → TWD)</div>
+        <div class="value" id="kpiBestSell">—</div>
+        <div class="meta" id="kpiBestSellMeta">載入中...</div>
+      </div>
+      <div class="kpi">
+        <div class="label">每 10,000 TWD 多換</div>
+        <div class="value gold" id="kpiVsBot">—</div>
+        <div class="meta" id="kpiVsBotMeta">對比台灣銀行（現金）</div>
+      </div>
+      <div class="kpi">
+        <div class="label">資料更新時間 (UTC+8)</div>
+        <div class="value" id="kpiUpdatedTime" style="font-size:1.15rem;line-height:1.85">—</div>
+        <div class="meta" id="kpiHealth">狀態確認中...</div>
+      </div>
+    </section>
+
+    <!-- Converter -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">🧮 雙向匯率試算機</h2>
+        <span class="card-hint">同步帶入下方排行「試算可得 THB」欄位</span>
+      </div>
+      <div class="calc-grid">
+        <div class="field">
+          <label for="inputTwd">輸入台幣金額 (TWD)</label>
+          <input id="inputTwd" type="number" inputmode="decimal" min="0" step="100" value="10000" />
+        </div>
+        <button class="btn" id="btnSwapDir" style="height:44px">⇄ 以最佳買入換算</button>
+        <div class="field">
+          <label for="inputThb">對應泰銖金額 (THB)</label>
+          <input id="inputThb" type="number" inputmode="decimal" min="0" step="100" value="0" />
+        </div>
+      </div>
+      <div class="quick-row">
+        <button class="btn btn-sm quick-amt" data-amt="5000">NT$ 5,000</button>
+        <button class="btn btn-sm quick-amt active" data-amt="10000">NT$ 10,000</button>
+        <button class="btn btn-sm quick-amt" data-amt="20000">NT$ 20,000</button>
+        <button class="btn btn-sm quick-amt" data-amt="30000">NT$ 30,000</button>
+        <div class="quick-summary" id="calcSummary">最佳 vs 最差差額：—</div>
+      </div>
+    </section>
+
+    <!-- Trend Chart -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">📈 歷史匯率趨勢（Best Buy 每日最高買入）</h2>
+          <div class="card-hint" id="chartHint">預設勾選民間換匯所前 3 名；BangkokBank 與台灣銀行預設關閉，可於下方點選疊圖</div>
+        </div>
+        <div class="range-group">
+          <button class="btn btn-sm range-btn" data-range="7d">7天明細</button>
+          <button class="btn btn-sm range-btn active" data-range="3m">3個月</button>
+          <button class="btn btn-sm range-btn" data-range="6m">半年</button>
+          <button class="btn btn-sm range-btn" data-range="1y">1年</button>
+          <button class="btn btn-sm range-btn" data-range="all">全部</button>
+          <button class="btn btn-sm active" id="btnAutoZoom" title="自動縮放 Y 軸以凸顯微小差異">Y軸縮放：開</button>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="trendChart"></canvas>
+      </div>
+      <div class="chips" id="seriesChips"></div>
+    </section>
+
+    <!-- Leaderboard Table -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">🏢 換匯所即時排行榜</h2>
+        <div class="table-tools">
+          <input id="searchBox" class="search-input" type="search" placeholder="搜尋換匯所名稱..." />
+          <span class="card-hint">點標題可排序</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="rank">#</th>
+              <th data-sort="name">機構名稱</th>
+              <th class="num" data-sort="buy">買入 (Buy) ▲▼</th>
+              <th class="num" data-sort="sell">賣出 (Sell) ▲▼</th>
+              <th class="num" data-sort="spread">價差 ▲▼</th>
+              <th class="num" data-sort="calc">試算可得 THB</th>
+              <th data-sort="crawled_at">更新時間</th>
+              <th data-sort="status">狀態</th>
+            </tr>
+          </thead>
+          <tbody id="rateTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      * 資料僅供參考，實際匯率以各換匯所與銀行現場臨櫃牌告為準。<br />
+      * 自動排程：台灣時間每日 08:05–22:05（每小時 1 次，GitHub Actions 自動更新）。
+    </footer>
+  </div>
+
+  <!-- Off-screen vertical compact card for html2canvas -->
+  <div id="share-card-host">
+    <div class="share-card" id="shareCard">
+      <div class="sc-head">
+        <div>
+          <div class="sc-title">🇹🇭 泰划算｜泰國換匯即時比較</div>
+          <div class="sc-date" id="scDate">—</div>
+        </div>
+        <div style="font-size:11px;color:#38bdf8;font-weight:700">TWD → THB</div>
+      </div>
+      <div class="sc-kpi">
+        <div>
+          <div class="lbl">最佳買入 Buy</div>
+          <div class="val" id="scBestBuy">—</div>
+          <div class="sub" id="scBestName">—</div>
+        </div>
+        <div>
+          <div class="lbl">試算 10,000 TWD</div>
+          <div class="val" id="scSampleThb" style="color:#fbbf24">—</div>
+          <div class="sub" id="scVsBot">以最高買入計算</div>
+        </div>
+      </div>
+      <div class="sc-list" id="scList"></div>
+      <div class="sc-foot">thai-hua-suan · 僅供參考，實際匯率以現場臨櫃為準</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ---------- Constants & State ----------
+    const PALETTE = [
+      "#22c55e", "#38bdf8", "#f59e0b", "#a78bfa", "#fb7185",
+      "#2dd4bf", "#facc15", "#60a5fa", "#f472b6", "#34d399",
+      "#fb923c", "#818cf8", "#e879f9", "#94a3b8", "#0ea5e9", "#cbd5e1"
+    ];
+    const DEFAULT_UNCHECKED_IDS = new Set(["bangkok_bank", "taiwan_bank_cash", "taiwan_bank_spot"]);
+
+    const state = {
+      latest: null,
+      status: null,
+      daily: null,
+      monthsIndex: [],
+      monthCache: new Map(),
+      range: "3m",
+      autoZoom: true,
+      selectedIds: new Set(),
+      sortKey: "buy",
+      sortDir: "desc",
+      search: "",
+      twdAmount: 10000,
+      chart: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function fmtRate(v) {
+      return typeof v === "number" && Number.isFinite(v) ? v.toFixed(3) : "—";
+    }
+
+    function fmtMoney(v) {
+      return typeof v === "number" && Number.isFinite(v)
+        ? Math.round(v).toLocaleString("zh-TW")
+        : "—";
+    }
+
+    function shortTs(iso) {
+      if (!iso) return "—";
+      const s = String(iso).replace("T", " ").slice(5, 16);
+      return s; // MM-DD HH:mm
+    }
+
+    function colorForId(id, idx) {
+      return PALETTE[idx % PALETTE.length];
+    }
+
+    // ---------- Theme ----------
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      $("btnTheme").textContent = theme === "dark" ? "🌙 深色" : "☀️ 淺色";
+      localStorage.setItem("fx_theme", theme);
+      if (state.chart) renderChart();
+    }
+
+    // ---------- Data Loading ----------
+    async function fetchJson(path) {
+      const sep = path.includes("?") ? "&" : "?";
+      const resp = await fetch(`${path}${sep}_=${Date.now()}`, { cache: "no-store" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status} (${path})`);
+      return resp.json();
+    }
+
+    async function init() {
+      const savedTheme = localStorage.getItem("fx_theme") || "dark";
+      applyTheme(savedTheme);
+
+      if (location.protocol === "file:") {
+        const b = $("errorBanner");
+        b.innerHTML = "偵測到目前以 <code>file://</code> 開啟，瀏覽器會限制讀取 <code>data/*.json</code>。請在專案目錄執行 <code>python3 -m http.server 8000</code> 並開啟 <code>http://localhost:8000</code>，或推送至 GitHub Pages 使用。";
+        b.classList.add("show");
+        return;
+      }
+
+      try {
+        const [latest, status, daily, months] = await Promise.all([
+          fetchJson("./data/latest.json"),
+          fetchJson("./data/status.json").catch(() => null),
+          fetchJson("./data/history_daily.json").catch(() => []),
+          fetchJson("./data/history/index.json").catch(() => []),
+        ]);
+        state.latest = latest;
+        state.status = status;
+        state.daily = Array.isArray(daily) ? daily : [];
+        state.monthsIndex = Array.isArray(months) ? months : [];
+
+        // 預設勾選民間換匯所前 3 名（排除銀行基準）
+        const top3 = (latest.rates || [])
+          .filter((r) => r.category !== "bank" && !DEFAULT_UNCHECKED_IDS.has(r.id))
+          .slice(0, 3);
+        top3.forEach((r) => state.selectedIds.add(r.id));
+
+        renderKPIs();
+        syncCalculatorFromTwd(state.twdAmount);
+        renderTable();
+        renderSeriesChips();
+        await renderChart();
+      } catch (err) {
+        const b = $("errorBanner");
+        b.textContent = `載入資料失敗：${err.message}`;
+        b.classList.add("show");
+      }
+    }
+
+    // ---------- KPI ----------
+    function renderKPIs() {
+      const data = state.latest;
+      if (!data) return;
+      const bb = data.best_buy;
+      const bs = data.best_sell;
+      $("kpiBestBuy").textContent = bb ? fmtRate(bb.rate) : "—";
+      $("kpiBestBuyMeta").textContent = bb ? bb.name : "尚無資料";
+      $("kpiBestSell").textContent = bs ? fmtRate(bs.rate) : "—";
+      $("kpiBestSellMeta").textContent = bs ? bs.name : "尚無資料";
+
+      const botCash = (data.rates || []).find((r) => r.id === "taiwan_bank_cash");
+      const bbl = (data.rates || []).find((r) => r.id === "bangkok_bank");
+      const refBank = botCash || bbl;
+      if (bb && refBank && typeof refBank.buy === "number") {
+        const diff = Math.round((bb.rate - refBank.buy) * 10000);
+        $("kpiVsBot").textContent = `${diff >= 0 ? "+" : ""}${diff.toLocaleString("zh-TW")} THB`;
+        $("kpiVsBotMeta").textContent = `對比 ${refBank.name} (${fmtRate(refBank.buy)})`;
+      } else {
+        $("kpiVsBot").textContent = "—";
+        $("kpiVsBotMeta").textContent = "待首次抓取台灣銀行";
+      }
+
+      $("kpiUpdatedTime").textContent = data.updated_at ? data.updated_at.replace("T", " ").slice(0, 16) : "—";
+      const st = state.status;
+      if (st) {
+        const pendingCount = Object.values(st.items || {}).filter((x) => x.status === "pending").length;
+        const staleCount = Object.values(st.items || {}).filter((x) => x.status === "stale" || x.status === "error").length;
+        let msg = `正常 ${st.ok_count}/${st.total_enabled}`;
+        if (pendingCount) msg += ` · 待首抓 ${pendingCount}`;
+        if (staleCount) msg += ` · 異常 ${staleCount}`;
+        $("kpiHealth").textContent = msg;
+      } else {
+        $("kpiHealth").textContent = `共 ${data.rates.length} 筆牌告`;
+      }
+    }
+
+    // ---------- Calculator ----------
+    function syncCalculatorFromTwd(amt) {
+      const val = Math.max(0, Number(amt) || 0);
+      state.twdAmount = val;
+      $("inputTwd").value = val;
+      const best = state.latest?.best_buy?.rate || 0;
+      $("inputThb").value = best ? Math.round(val * best) : 0;
+      updateCalcSummary();
+      document.querySelectorAll(".quick-amt").forEach((b) => {
+        b.classList.toggle("active", Number(b.dataset.amt) === val);
+      });
+    }
+
+    function syncCalculatorFromThb(thb) {
+      const val = Math.max(0, Number(thb) || 0);
+      const best = state.latest?.best_buy?.rate || 0;
+      if (best > 0) {
+        state.twdAmount = Math.round(val / best);
+        $("inputTwd").value = state.twdAmount;
+      }
+      updateCalcSummary();
+    }
+
+    function updateCalcSummary() {
+      const rates = (state.latest?.rates || []).filter((r) => typeof r.buy === "number");
+      if (!rates.length) return;
+      const maxR = Math.max(...rates.map((r) => r.buy));
+      const minR = Math.min(...rates.map((r) => r.buy));
+      const bestThb = Math.round(state.twdAmount * maxR);
+      const worstThb = Math.round(state.twdAmount * minR);
+      const diff = bestThb - worstThb;
+      $("calcSummary").innerHTML = `最佳可得 <strong>${bestThb.toLocaleString("zh-TW")} THB</strong>（比最低多 <strong>${diff.toLocaleString("zh-TW")} THB</strong>）`;
+    }
+
+    // ---------- Table ----------
+    function getSortedRates() {
+      let rows = [...(state.latest?.rates || [])];
+      if (state.search.trim()) {
+        const q = state.search.trim().toLowerCase();
+        rows = rows.filter((r) => r.name.toLowerCase().includes(q) || r.id.toLowerCase().includes(q));
+      }
+      const dir = state.sortDir === "asc" ? 1 : -1;
+      rows.sort((a, b) => {
+        const k = state.sortKey;
+        if (k === "name" || k === "status" || k === "crawled_at") {
+          return String(a[k] || "").localeCompare(String(b[k] || ""), "zh-Hant") * dir;
+        }
+        if (k === "calc") {
+          return ((a.buy || 0) - (b.buy || 0)) * dir;
+        }
+        return ((a[k] ?? -999) - (b[k] ?? -999)) * dir;
+      });
+      return rows;
+    }
+
+    function renderTable() {
+      const tbody = $("rateTableBody");
+      const bestRate = state.latest?.best_buy?.rate;
+      const rows = getSortedRates();
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted)">無符合條件的換匯所</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map((r, i) => {
+        const isBest = r.category !== "bank" && r.buy === bestRate;
+        const stLabel = r.status === "ok"
+          ? `<span class="badge badge-ok">正常</span>`
+          : r.status === "stale"
+          ? `<span class="badge badge-stale">沿用</span>`
+          : r.status === "pending"
+          ? `<span class="badge badge-pending">待首抓</span>`
+          : `<span class="badge badge-error">異常</span>`;
+        const srcLine = r.source_updated_at
+          ? `<span class="ts-sub">牌告 ${shortTs(r.source_updated_at)}</span>`
+          : "";
+        return `
+          <tr class="${isBest ? "is-best" : ""} ${r.category === "bank" ? "is-bank" : ""}">
+            <td>${i + 1}</td>
+            <td>
+              <div class="ex-name">
+                ${r.url ? `<a href="${r.url}" target="_blank" rel="noopener">${r.name}</a>` : r.name}
+                ${isBest ? `<span class="badge badge-best">⭐ 最佳</span>` : ""}
+                ${r.category === "bank" ? `<span class="badge badge-bank">銀行基準</span>` : ""}
+              </div>
+              ${r.denom ? `<span class="ts-sub">面額/別：${r.denom}</span>` : ""}
+            </td>
+            <td class="num buy-val">${fmtRate(r.buy)}</td>
+            <td class="num">${fmtRate(r.sell)}</td>
+            <td class="num">${fmtRate(r.spread)}</td>
+            <td class="num calc-col">${fmtMoney(state.twdAmount * (r.buy || 0))}</td>
+            <td>${shortTs(r.crawled_at)}${srcLine}</td>
+            <td>${stLabel}</td>
+          </tr>`;
+      }).join("");
+    }
+
+    // ---------- Chart ----------
+    function allChartEntities() {
+      const latestMap = new Map((state.latest?.rates || []).map((r) => [r.id, r]));
+      const statusItems = state.status?.items || {};
+      const ids = new Set([...latestMap.keys(), ...Object.keys(statusItems)]);
+      const list = [];
+      ids.forEach((id) => {
+        const meta = latestMap.get(id);
+        const st = statusItems[id];
+        list.push({
+          id,
+          name: meta?.name || st?.name || id,
+          category: meta?.category || (DEFAULT_UNCHECKED_IDS.has(id) ? "bank" : "exchange"),
+        });
+      });
+      // 依最新排行順序列出
+      const rankIds = (state.latest?.rates || []).map((r) => r.id);
+      list.sort((a, b) => {
+        const ia = rankIds.indexOf(a.id);
+        const ib = rankIds.indexOf(b.id);
+        return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+      });
+      return list;
+    }
+
+    function renderSeriesChips() {
+      const host = $("seriesChips");
+      const entities = allChartEntities();
+      host.innerHTML = entities.map((e, idx) => {
+        const c = colorForId(e.id, idx);
+        const on = state.selectedIds.has(e.id);
+        return `<span class="chip ${on ? "on" : ""} ${e.category === "bank" ? "bank" : ""}" data-id="${e.id}">
+          <span class="dot" style="background:${c}"></span>${e.name}
+        </span>`;
+      }).join("");
+
+      host.querySelectorAll(".chip").forEach((el) => {
+        el.addEventListener("click", () => {
+          const id = el.dataset.id;
+          if (state.selectedIds.has(id)) {
+            state.selectedIds.delete(id);
+          } else {
+            state.selectedIds.add(id);
+          }
+          el.classList.toggle("on", state.selectedIds.has(id));
+          renderChart();
+        });
+      });
+    }
+
+    async function loadMonth(monthStr) {
+      if (state.monthCache.has(monthStr)) return state.monthCache.get(monthStr);
+      const rows = await fetchJson(`./data/history/${monthStr}.json`).catch(() => []);
+      state.monthCache.set(monthStr, rows);
+      return rows;
+    }
+
+    function cutoffDateStr(range) {
+      const baseDateStr = state.latest?.updated_at?.slice(0, 10) || new Date().toISOString().slice(0, 10);
+      const base = new Date(`${baseDateStr}T00:00:00+08:00`);
+      if (range === "7d") base.setDate(base.getDate() - 7);
+      else if (range === "3m") base.setMonth(base.getMonth() - 3);
+      else if (range === "6m") base.setMonth(base.getMonth() - 6);
+      else if (range === "1y") base.setFullYear(base.getFullYear() - 1);
+      else return "0000-00-00";
+      return base.toISOString().slice(0, 10);
+    }
+
+    async function buildChartData() {
+      const entities = allChartEntities();
+      const entityColor = new Map(entities.map((e, i) => [e.id, colorForId(e.id, i)]));
+      const entityName = new Map(entities.map((e) => [e.id, e.name]));
+      const cutoff = cutoffDateStr(state.range);
+
+      let labels = [];
+      let datasets = [];
+
+      if (state.range === "7d") {
+        // 按需載入近 1~2 個月每小時明細
+        const monthsNeeded = state.monthsIndex.slice(-2);
+        const chunks = await Promise.all(monthsNeeded.map(loadMonth));
+        const rows = chunks.flat().filter((r) => r.t.slice(0, 10) >= cutoff);
+        const labelSet = new Set(rows.map((r) => r.t.slice(5, 13) + ":00")); // MM-DD HH:00
+        labels = [...labelSet].sort();
+
+        const mapById = new Map();
+        rows.forEach((r) => {
+          if (!state.selectedIds.has(r.id)) return;
+          const lbl = r.t.slice(5, 13) + ":00";
+          if (!mapById.has(r.id)) mapById.set(r.id, new Map());
+          mapById.get(r.id).set(lbl, r);
+        });
+
+        state.selectedIds.forEach((id) => {
+          const m = mapById.get(id);
+          if (!m) return;
+          const c = entityColor.get(id) || "#22c55e";
+          datasets.push({
+            label: entityName.get(id) || id,
+            data: labels.map((l) => (m.has(l) ? m.get(l).b : null)),
+            borderColor: c,
+            backgroundColor: c,
+            borderWidth: 2,
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            spanGaps: true,
+            tension: 0.15,
+            _metaRows: m,
+          });
+        });
+        $("chartHint").textContent = "目前顯示：近 7 天每小時明細（來源：data/history/YYYY-MM.json）";
+      } else {
+        // 使用 history_daily.json 秒開
+        const rows = (state.daily || []).filter((r) => r.d >= cutoff);
+        const labelSet = new Set(rows.map((r) => r.d));
+        labels = [...labelSet].sort();
+
+        const mapById = new Map();
+        rows.forEach((r) => {
+          if (!state.selectedIds.has(r.id)) return;
+          if (!mapById.has(r.id)) mapById.set(r.id, new Map());
+          mapById.get(r.id).set(r.d, r);
+        });
+
+        state.selectedIds.forEach((id) => {
+          const m = mapById.get(id);
+          if (!m) return;
+          const c = entityColor.get(id) || "#22c55e";
+          datasets.push({
+            label: entityName.get(id) || id,
+            data: labels.map((l) => (m.has(l) ? m.get(l).bh : null)),
+            borderColor: c,
+            backgroundColor: c,
+            borderWidth: 2,
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            spanGaps: true,
+            tension: 0.15,
+            _metaRows: m,
+          });
+        });
+        const labelMap = { "3m": "近 3 個月", "6m": "近半年", "1y": "近 1 年", "all": "全部歷史" };
+        $("chartHint").textContent = `目前顯示：${labelMap[state.range]}每日 Best Buy（Tooltip 含最高／最低／收盤；來源：history_daily.json）`;
+      }
+
+      return { labels, datasets };
+    }
+
+    async function renderChart() {
+      const { labels, datasets } = await buildChartData();
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const gridColor = isDark ? "rgba(148,163,184,0.12)" : "rgba(100,116,139,0.18)";
+      const textColor = isDark ? "#94a3b8" : "#475569";
+
+      const yScale = {
+        grid: { color: gridColor },
+        ticks: {
+          color: textColor,
+          callback: (v) => Number(v).toFixed(3),
+        },
+      };
+      if (state.autoZoom) {
+        const vals = datasets.flatMap((d) => d.data).filter((v) => typeof v === "number");
+        if (vals.length) {
+          const minV = Math.min(...vals);
+          const maxV = Math.max(...vals);
+          const pad = Math.max(0.005, (maxV - minV) * 0.15);
+          yScale.min = Math.floor((minV - pad) * 1000) / 1000;
+          yScale.max = Math.ceil((maxV + pad) * 1000) / 1000;
+        }
+      }
+
+      if (state.chart) state.chart.destroy();
+      state.chart = new Chart($("trendChart"), {
+        type: "line",
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { labels: { color: textColor, boxWidth: 10, usePointStyle: true } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const raw = ctx.dataset._metaRows?.get(ctx.label);
+                  if (!raw) return `${ctx.dataset.label}: ${fmtRate(ctx.parsed.y)}`;
+                  if (state.range === "7d") {
+                    return `${ctx.dataset.label}: 買 ${fmtRate(raw.b)} / 賣 ${fmtRate(raw.s)}`;
+                  }
+                  return `${ctx.dataset.label}: 高 ${fmtRate(raw.bh)} · 低 ${fmtRate(raw.bl)} · 收 ${fmtRate(raw.bc)}`;
+                },
+              },
+            },
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: textColor, maxTicksLimit: 8 },
+            },
+            y: yScale,
+          },
+        },
+      });
+    }
+
+    // ---------- Share Card & Copy ----------
+    function populateShareCard() {
+      const data = state.latest;
+      if (!data) return;
+      $("scDate").textContent = `更新：${(data.updated_at || "").replace("T", " ").slice(0, 16)} (UTC+8)`;
+      const bb = data.best_buy;
+      $("scBestBuy").textContent = bb ? fmtRate(bb.rate) : "—";
+      $("scBestName").textContent = bb ? bb.name : "—";
+      $("scSampleThb").textContent = bb ? `${fmtMoney(10000 * bb.rate)} ฿` : "—";
+
+      const bot = (data.rates || []).find((r) => r.id === "taiwan_bank_cash") || (data.rates || []).find((r) => r.id === "bangkok_bank");
+      if (bb && bot) {
+        const diff = Math.round((bb.rate - bot.buy) * 10000);
+        $("scVsBot").textContent = `比${bot.name}多 +${diff} ฿`;
+      } else {
+        $("scVsBot").textContent = "以最高買入計算";
+      }
+
+      const topRows = (data.rates || []).slice(0, 12);
+      const bestRate = bb?.rate;
+      const html = [
+        `<div class="sc-row hdr"><span>換匯所</span><span class="sc-num">Buy</span><span class="sc-num">Sell</span><span class="sc-num">1萬TWD</span></div>`,
+        ...topRows.map((r) => {
+          const isTop = r.category !== "bank" && r.buy === bestRate;
+          return `<div class="sc-row ${isTop ? "top" : ""}">
+            <span>${isTop ? "⭐ " : ""}${r.name}</span>
+            <span class="sc-num" style="color:${isTop ? "#fbbf24" : "#4ade80"}">${fmtRate(r.buy)}</span>
+            <span class="sc-num" style="color:#cbd5e1">${fmtRate(r.sell)}</span>
+            <span class="sc-num">${fmtMoney(10000 * (r.buy || 0))}</span>
+          </div>`;
+        }),
+      ].join("");
+      $("scList").innerHTML = html;
+    }
+
+    async function downloadSharePng() {
+      if (!state.latest) return;
+      populateShareCard();
+      try {
+        const canvas = await html2canvas($("shareCard"), {
+          scale: 2,
+          backgroundColor: null,
+          useCORS: true,
+        });
+        const link = document.createElement("a");
+        const stamp = (state.latest.updated_at || "").slice(0, 10) || "today";
+        link.download = `thai-hua-suan-${stamp}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        showToast("已下載直式比較圖卡 (2x PNG)");
+      } catch (e) {
+        showToast("產生圖卡失敗，請稍後再試");
+      }
+    }
+
+    async function copyTextSummary() {
+      if (!state.latest) return;
+      const data = state.latest;
+      const bestRate = data.best_buy?.rate;
+      const lines = [
+        `🇹🇭 泰划算｜泰國換匯即時匯率（${(data.updated_at || "").replace("T", " ").slice(0, 16)} UTC+8）`,
+        `試算基準：${fmtMoney(state.twdAmount)} TWD`,
+        "──────────────",
+      ];
+      (data.rates || []).forEach((r) => {
+        const star = r.category !== "bank" && r.buy === bestRate ? "⭐" : "  ";
+        lines.push(`${star} ${r.name}｜Buy ${fmtRate(r.buy)} / Sell ${fmtRate(r.sell)}（約 ${fmtMoney(state.twdAmount * (r.buy || 0))} THB）`);
+      });
+      lines.push("──────────────");
+      lines.push("thai-hua-suan · 僅供參考，實際匯率以現場臨櫃為準");
+      try {
+        await navigator.clipboard.writeText(lines.join("\n"));
+        showToast("已複製文字摘要到剪貼簿");
+      } catch {
+        showToast("剪貼簿權限受限，請手動選取");
+      }
+    }
+
+    // ---------- Event Listeners ----------
+    $("btnTheme").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      applyTheme(cur === "dark" ? "light" : "dark");
+    });
+    $("btnCopy").addEventListener("click", copyTextSummary);
+    $("btnSharePng").addEventListener("click", downloadSharePng);
+
+    $("inputTwd").addEventListener("input", (e) => {
+      syncCalculatorFromTwd(e.target.value);
+      renderTable();
+    });
+    $("inputThb").addEventListener("input", (e) => {
+      syncCalculatorFromThb(e.target.value);
+      renderTable();
+    });
+    document.querySelectorAll(".quick-amt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        syncCalculatorFromTwd(btn.dataset.amt);
+        renderTable();
+      });
+    });
+
+    $("searchBox").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      renderTable();
+    });
+
+    document.querySelectorAll("th[data-sort]").forEach((th) => {
+      th.addEventListener("click", () => {
+        const k = th.dataset.sort;
+        if (state.sortKey === k) {
+          state.sortDir = state.sortDir === "desc" ? "asc" : "desc";
+        } else {
+          state.sortKey = k;
+          state.sortDir = k === "name" ? "asc" : "desc";
+        }
+        renderTable();
+      });
+    });
+
+    document.querySelectorAll(".range-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.range = btn.dataset.range;
+        document.querySelectorAll(".range-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        renderChart();
+      });
+    });
+
+    $("btnAutoZoom").addEventListener("click", (e) => {
+      state.autoZoom = !state.autoZoom;
+      e.target.classList.toggle("active", state.autoZoom);
+      e.target.textContent = `Y軸縮放：${state.autoZoom ? "開" : "關"}`;
+      renderChart();
+    });
+
+    init();
+  </script>
+</body>
+</html>
