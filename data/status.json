@@ -1,118 +1,118 @@
 {
-  "updated_at": "2026-12-27T22:37:43+08:00",
-  "ok_count": 13,
+  "updated_at": "2026-12-27T23:08:44+08:00",
+  "ok_count": 12,
   "total_enabled": 16,
   "items": {
     "superrich_green": {
       "name": "Superrich綠色",
       "status": "ok",
-      "last_ok_at": "2026-12-27T22:37:43+08:00",
-      "last_attempt_at": "2026-12-27T22:37:43+08:00",
+      "last_ok_at": "2026-12-27T23:08:44+08:00",
+      "last_attempt_at": "2026-12-27T23:08:44+08:00",
       "error": null
     },
     "grandsuperrich": {
       "name": "Grandsuperrich",
       "status": "ok",
-      "last_ok_at": "2026-12-27T22:37:43+08:00",
-      "last_attempt_at": "2026-12-27T22:37:43+08:00",
+      "last_ok_at": "2026-12-27T23:08:44+08:00",
+      "last_attempt_at": "2026-12-27T23:08:44+08:00",
       "error": null
     },
     "linda_exchange": {
       "name": "Linda Exchange",
       "status": "ok",
-      "last_ok_at": "2026-12-27T22:37:43+08:00",
-      "last_attempt_at": "2026-12-27T22:37:43+08:00",
+      "last_ok_at": "2026-12-27T23:08:44+08:00",
+      "last_attempt_at": "2026-12-27T23:08:44+08:00",
       "error": null
     },
     "siam_exchange": {
       "name": "Siam Exchange",
-      "status": "stale",
-      "last_ok_at": "2026-12-27T22:26:42+08:00",
-      "last_attempt_at": "2026-12-27T22:37:43+08:00",
-      "error": "ConnectTimeout: HTTPConnectionPool(host='siamexchange.co.th', port=80): Max retries exceeded with url: /api/web/index.php?r=v1%2Fcurrency%2Flist (Caused by ConnectTimeoutError(<HTTPConnection(host='siamexchange.co.th', port=80) at 0x7fc94ab5da90>, 'Connection to siamexchange.co.th timed out. (connect timeout=15)'))"
+      "status": "ok",
+      "last_ok_at": "2026-12-27T23:08:44+08:00",
+      "last_attempt_at": "2026-12-27T23:08:44+08:00",
+      "error": null
     },
     "happyrich_l02": {
       "name": "HappyRich (L02)",
-      "status": "ok",
+      "status": "stale",
       "last_ok_at": "2026-12-27T22:37:43+08:00",
-      "last_attempt_at": "2026-12-27T22:37:43+08:00",
-      "error": null
+      "last_attempt_at": "2026-12-27T23:08:44+08:00",
+      "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
     },
     "vasuexchange": {
       "name": "Vasu Exchange",
       "status": "ok",
-      "last_ok_at": "2026-12-27T22:37:43+08:00",
-      "last_attempt_at": "2026-12-27T22:37:43+08:00",
+      "last_ok_at": "2026-12-27T23:08:44+08:00",
+      "last_attempt_at": "2026-12-27T23:08:44+08:00",
       "error": null
     },
     "ratchada": {
       "name": "Ratchada Exchange",
-      "status": "ok",
+      "status": "stale",
       "last_ok_at": "2026-12-27T22:37:43+08:00",
-      "last_attempt_at": "2026-12-27T22:37:43+08:00",
-      "error": null
+      "last_attempt_at": "2026-12-27T23:08:44+08:00",
+      "error": "ValueError: 未找到 Ratchada Exchange TWD 匯率"
     },
     "oh_rich": {
       "name": "OH! Rich",
       "status": "ok",
-      "last_ok_at": "2026-12-27T22:37:43+08:00",
-      "last_attempt_at": "2026-12-27T22:37:43+08:00",
+      "last_ok_at": "2026-12-27T23:08:44+08:00",
+      "last_attempt_at": "2026-12-27T23:08:44+08:00",
       "error": null
     },
     "xone": {
       "name": "Xone",
       "status": "ok",
-      "last_ok_at": "2026-12-27T22:37:43+08:00",
-      "last_attempt_at": "2026-12-27T22:37:43+08:00",
+      "last_ok_at": "2026-12-27T23:08:44+08:00",
+      "last_attempt_at": "2026-12-27T23:08:44+08:00",
       "error": null
     },
     "twelvevictory": {
       "name": "Twelvevictory",
       "status": "ok",
-      "last_ok_at": "2026-12-27T22:37:43+08:00",
-      "last_attempt_at": "2026-12-27T22:37:43+08:00",
+      "last_ok_at": "2026-12-27T23:08:44+08:00",
+      "last_attempt_at": "2026-12-27T23:08:44+08:00",
       "error": null
     },
     "k79": {
       "name": "k79",
       "status": "ok",
-      "last_ok_at": "2026-12-27T22:37:43+08:00",
-      "last_attempt_at": "2026-12-27T22:37:43+08:00",
+      "last_ok_at": "2026-12-27T23:08:44+08:00",
+      "last_attempt_at": "2026-12-27T23:08:44+08:00",
       "error": null
     },
     "superrich_orange": {
       "name": "Superrich Orange",
       "status": "ok",
-      "last_ok_at": "2026-12-27T22:37:43+08:00",
-      "last_attempt_at": "2026-12-27T22:37:43+08:00",
+      "last_ok_at": "2026-12-27T23:08:44+08:00",
+      "last_attempt_at": "2026-12-27T23:08:44+08:00",
       "error": null
     },
     "tt_exchange": {
       "name": "TTexchange",
       "status": "ok",
-      "last_ok_at": "2026-12-27T22:37:43+08:00",
-      "last_attempt_at": "2026-12-27T22:37:43+08:00",
+      "last_ok_at": "2026-12-27T23:08:44+08:00",
+      "last_attempt_at": "2026-12-27T23:08:44+08:00",
       "error": null
     },
     "bangkok_bank": {
       "name": "BangkokBank",
       "status": "ok",
-      "last_ok_at": "2026-12-27T22:37:43+08:00",
-      "last_attempt_at": "2026-12-27T22:37:43+08:00",
+      "last_ok_at": "2026-12-27T23:08:44+08:00",
+      "last_attempt_at": "2026-12-27T23:08:44+08:00",
       "error": null
     },
     "taiwan_bank_cash": {
       "name": "台灣銀行（現金）",
       "status": "error",
       "last_ok_at": null,
-      "last_attempt_at": "2026-12-27T22:37:43+08:00",
+      "last_attempt_at": "2026-12-27T23:08:44+08:00",
       "error": "ValueError: 台灣銀行 CSV 中未找到 THB（Content-Type=text/html, 開頭='<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-sc'）"
     },
     "taiwan_bank_spot": {
       "name": "台灣銀行（即期）",
       "status": "error",
       "last_ok_at": null,
-      "last_attempt_at": "2026-12-27T22:37:43+08:00",
+      "last_attempt_at": "2026-12-27T23:08:44+08:00",
       "error": "ValueError: 台灣銀行 CSV 中未找到 THB（Content-Type=text/html, 開頭='<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-sc'）"
     }
   }
