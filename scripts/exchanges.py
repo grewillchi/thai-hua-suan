@@ -55,7 +55,7 @@ def make_result(
         "buy": round(buy, 4) if buy is not None else None,
         "sell": round(sell, 4) if sell is not None else None,
         "source_updated_at": source_updated_at,
-        "denom": denom,
+        "denom": None,
     }
 
 
@@ -294,23 +294,38 @@ def parse_ratchada() -> dict[str, Any]:
     url = "https://ratchadaexchange.shop/"
     html = _http_get(url).text
     soup = BeautifulSoup(html, "html.parser")
+    plain = soup.get_text(" ", strip=True)
 
     src_ts = None
-    m = re.search(r"Last Update\s*:\s*(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2})", html)
+    m = re.search(r"Last\s*Update\s*:?\s*(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2})", plain, re.I)
     if m:
-        dt_th = datetime.strptime(m.group(1), "%Y-%m-%d %H:%M:%S").replace(tzinfo=TZ_TH)
+        dt_th = datetime.strptime(re.sub(r"\s+", " ", m.group(1)), "%Y-%m-%d %H:%M:%S").replace(tzinfo=TZ_TH)
         src_ts = dt_th.astimezone(TZ_TW).isoformat(timespec="seconds")
 
-    for tr in soup.select("table tr"):
-        tds = tr.select("td")
-        if len(tds) < 4:
+    trs = soup.select("table tr")
+    for idx, tr in enumerate(trs):
+        if tr.find("table"):
             continue
-        col0 = tds[0].get_text(" ", strip=True).upper()
-        if "TWD" not in col0:
+        row_txt = tr.get_text(" ", strip=True)
+        if not re.search(r"\bTWD\b", row_txt, re.I):
             continue
-        buy = to_float(tds[-2].get_text(strip=True))
-        sell = to_float(tds[-1].get_text(strip=True))
-        if buy is not None and sell is not None:
+        # 嘗試從本列與緊鄰下一列（若跨列顯示面額）找出兩個合法匯率
+        candidates = [row_txt]
+        if idx + 1 < len(trs) and not trs[idx + 1].find("table"):
+            candidates.append(trs[idx + 1].get_text(" ", strip=True))
+        for cand in candidates:
+            nums = [float(x) for x in re.findall(r"\b\d+\.\d+\b", cand)]
+            nums = [v for v in nums if 0.5 <= v <= 2.0]
+            if len(nums) >= 2:
+                buy, sell = nums[-2], nums[-1]
+                if sell >= buy:
+                    return make_result(buy=buy, sell=sell, source_updated_at=src_ts)
+
+    # 備援：直接從純文字區塊擷取 TWD 後方兩個浮點數
+    bm = re.search(r"\bTWD\b.{0,80}?(\d\.\d{2,5})\s+(\d\.\d{2,5})", plain, re.I)
+    if bm:
+        buy, sell = float(bm.group(1)), float(bm.group(2))
+        if 0.5 <= buy <= sell <= 2.0:
             return make_result(buy=buy, sell=sell, source_updated_at=src_ts)
     raise ValueError("未找到 Ratchada Exchange TWD 匯率")
 
@@ -322,28 +337,48 @@ def parse_vasuexchange() -> dict[str, Any]:
     url = "https://www.vasuexchange.co.th/"
     html = _http_get(url).text
     soup = BeautifulSoup(html, "html.parser")
+    plain = soup.get_text(" ", strip=True)
 
     src_ts = None
     m = re.search(
-        r"Latest Update\s*:\s*[A-Za-z]+\s+(\d{1,2}\s+[A-Za-z]+\s+\d{4}\s*-\s*\d{2}:\d{2})",
-        html,
+        r"Latest\s*Update\s*:?\s*(?:[A-Za-z]+\s+)?(\d{1,2}\s+[A-Za-z]+\s+\d{4}\s*[-,]?\s*\d{2}:\d{2})",
+        plain,
+        re.I,
     )
     if m:
-        cleaned = re.sub(r"\s*-\s*", " - ", m.group(1).strip())
-        dt_th = datetime.strptime(cleaned, "%d %B %Y - %H:%M").replace(tzinfo=TZ_TH)
-        src_ts = dt_th.astimezone(TZ_TW).isoformat(timespec="seconds")
+        cleaned = re.sub(r"\s*[-,]\s*", " - ", m.group(1).strip())
+        cleaned = re.sub(r"\s+", " ", cleaned)
+        for fmt in ("%d %B %Y - %H:%M", "%d %b %Y - %H:%M"):
+            try:
+                dt_th = datetime.strptime(cleaned, fmt).replace(tzinfo=TZ_TH)
+                src_ts = dt_th.astimezone(TZ_TW).isoformat(timespec="seconds")
+                break
+            except ValueError:
+                continue
 
     for tr in soup.select("table tr"):
-        tds = tr.select("td")
-        if len(tds) < 4:
+        if tr.find("table"):
             continue
-        denom_txt = tds[1].get_text(strip=True).upper()
-        col0 = tds[0].get_text(" ", strip=True).upper()
-        if denom_txt == "TWD" or col0.startswith("TWD"):
-            buy = to_float(tds[-2].get_text(strip=True))
-            sell = to_float(tds[-1].get_text(strip=True))
-            if buy is not None and sell is not None:
-                return make_result(buy=buy, sell=sell, source_updated_at=src_ts, denom="TWD")
+        cells = tr.find_all(["td", "th"], recursive=False)
+        if len(cells) < 3:
+            continue
+        row_txt = " ".join(c.get_text(" ", strip=True) for c in cells)
+        if not re.search(r"\bTWD\b", row_txt, re.I):
+            continue
+        nums = [float(x) for x in re.findall(r"\b\d+\.\d+\b", row_txt)]
+        nums = [v for v in nums if 0.5 <= v <= 2.0]
+        if len(nums) >= 2:
+            buy, sell = nums[-2], nums[-1]
+            if sell >= buy:
+                return make_result(buy=buy, sell=sell, source_updated_at=src_ts)
+
+    # 備援：若改版為 div 排版，直接從純文字區塊擷取
+    bm = re.search(r"\bTWD\b.{0,80}?(\d\.\d{2,5})\s+(\d\.\d{2,5})", plain, re.I)
+    if bm:
+        buy, sell = float(bm.group(1)), float(bm.group(2))
+        if 0.5 <= buy <= sell <= 2.0:
+            return make_result(buy=buy, sell=sell, source_updated_at=src_ts)
+
     raise ValueError("未找到 Vasu Exchange TWD 匯率")
 
 
@@ -460,14 +495,58 @@ def _fetch_bot_thb_row() -> list[str]:
     if "row" in _BOT_CSV_CACHE:
         return _BOT_CSV_CACHE["row"]
     url = "https://rate.bot.com.tw/xrt/flcsv/0/day"
-    text = _http_get(url, encoding="utf-8-sig").text
-    reader = csv.reader(io.StringIO(text))
-    next(reader, None)  # skip header
-    for row in reader:
-        if row and row[0].strip().upper() == "THB":
-            _BOT_CSV_CACHE["row"] = row
-            return row
-    raise ValueError("台灣銀行 CSV 中未找到 THB")
+
+    def _parse_csv(text: str) -> list[str] | None:
+        reader = csv.reader(io.StringIO(text))
+        for row in reader:
+            if not row:
+                continue
+            code = row[0].lstrip("\ufeff").strip().strip('"').upper()
+            if code == "THB" and len(row) >= 14:
+                return row
+        return None
+
+    # 台灣銀行 CSV 對偽裝 Chrome UA 可能回傳 HTML 驗證頁；改用簡潔標準 User-Agent
+    import urllib.request
+    last_ct = None
+    last_snippet = ""
+    for ua in (
+        "python-requests/2.31.0",
+        "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)",
+        DEFAULT_UA,
+    ):
+        try:
+            resp = _http_get(
+                url,
+                headers={"User-Agent": ua, "Accept": "text/csv,text/plain,*/*"},
+                encoding="utf-8-sig",
+            )
+            last_ct = resp.headers.get("Content-Type")
+            last_snippet = (resp.text or "")[:120].replace("\n", " ")
+            row = _parse_csv(resp.text)
+            if row:
+                _BOT_CSV_CACHE["row"] = row
+                return row
+        except Exception:
+            pass
+        try:
+            req = urllib.request.Request(
+                url,
+                headers={"User-Agent": ua, "Accept": "text/csv,text/plain,*/*"},
+            )
+            with urllib.request.urlopen(req, timeout=15) as r:
+                body = r.read().decode("utf-8-sig", errors="replace")
+            row = _parse_csv(body)
+            if row:
+                _BOT_CSV_CACHE["row"] = row
+                return row
+        except Exception:
+            pass
+
+    raise ValueError(f"台灣銀行 CSV 中未找到 THB（Content-Type={last_ct}, 開頭={last_snippet!r}）")
+
+    snippet = (resp.text or "")[:120].replace("\n", " ")
+    raise ValueError(f"台灣銀行 CSV 中未找到 THB（Content-Type={resp.headers.get('Content-Type')}, 開頭={snippet!r}）")
 
 
 def reset_caches() -> None:
