@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-27T22:16:41+08:00",
+  "updated_at": "2026-12-27T22:26:42+08:00",
   "base_currency": "TWD",
   "quote_currency": "THB",
   "total_series": 14,
-  "ok_count": 11,
+  "ok_count": 12,
   "best_buy": {
     "id": "superrich_green",
     "name": "Superrich綠色",
@@ -23,11 +23,11 @@
       "buy": 1.02,
       "sell": 1.03,
       "spread": 0.01,
-      "denom": null,
+      "denom": "TWD",
       "url": "https://www.superrichthailand.com/#!/th/exchange",
-      "crawled_at": "2026-12-27T18:18:01+08:00",
+      "crawled_at": "2026-12-27T22:26:42+08:00",
       "source_updated_at": null,
-      "status": "stale"
+      "status": "ok"
     },
     {
       "id": "grandsuperrich",
@@ -39,7 +39,7 @@
       "spread": 0.01,
       "denom": null,
       "url": "https://www.grandsuperrich.com/rate_fordemo_v3.php",
-      "crawled_at": "2026-12-27T22:16:41+08:00",
+      "crawled_at": "2026-12-27T22:26:42+08:00",
       "source_updated_at": null,
       "status": "ok"
     },
@@ -53,7 +53,7 @@
       "spread": 0.01,
       "denom": null,
       "url": "https://www.lindaexchange.com/EN/exchange",
-      "crawled_at": "2026-12-27T22:16:41+08:00",
+      "crawled_at": "2026-12-27T22:26:42+08:00",
       "source_updated_at": null,
       "status": "ok"
     },
@@ -67,7 +67,7 @@
       "spread": 0.01,
       "denom": "2000-100",
       "url": "https://www.ohrich.com/rate/",
-      "crawled_at": "2026-12-27T22:16:41+08:00",
+      "crawled_at": "2026-12-27T22:26:42+08:00",
       "source_updated_at": null,
       "status": "ok"
     },
@@ -81,7 +81,7 @@
       "spread": 0.015,
       "denom": null,
       "url": "http://siamexchange.co.th/",
-      "crawled_at": "2026-12-27T22:16:41+08:00",
+      "crawled_at": "2026-12-27T22:26:42+08:00",
       "source_updated_at": null,
       "status": "ok"
     },
@@ -95,7 +95,7 @@
       "spread": 0.011,
       "denom": "2,000-100",
       "url": "https://happyrich.co.th/rates?location=L02",
-      "crawled_at": "2026-12-27T22:16:41+08:00",
+      "crawled_at": "2026-12-27T22:26:42+08:00",
       "source_updated_at": "2026-12-27T10:14:33+08:00",
       "status": "ok"
     },
@@ -123,7 +123,7 @@
       "spread": 0.025,
       "denom": null,
       "url": "https://www.x-one.co.th/",
-      "crawled_at": "2026-12-27T22:16:41+08:00",
+      "crawled_at": "2026-12-27T22:26:42+08:00",
       "source_updated_at": null,
       "status": "ok"
     },
@@ -137,7 +137,7 @@
       "spread": 0.025,
       "denom": null,
       "url": "https://www.twelvevictory.com/en/exchange",
-      "crawled_at": "2026-12-27T22:16:41+08:00",
+      "crawled_at": "2026-12-27T22:26:42+08:00",
       "source_updated_at": null,
       "status": "ok"
     },
@@ -151,7 +151,7 @@
       "spread": 0.03,
       "denom": null,
       "url": "https://www.k79exchange.com/",
-      "crawled_at": "2026-12-27T22:16:41+08:00",
+      "crawled_at": "2026-12-27T22:26:42+08:00",
       "source_updated_at": null,
       "status": "ok"
     },
@@ -165,7 +165,7 @@
       "spread": 0.035,
       "denom": "1000-100",
       "url": "https://www.superrich1965.com/en/exchange-rate",
-      "crawled_at": "2026-12-27T22:16:41+08:00",
+      "crawled_at": "2026-12-27T22:26:42+08:00",
       "source_updated_at": "2026-12-27T11:18:35+08:00",
       "status": "ok"
     },
@@ -193,7 +193,7 @@
       "spread": 0.145,
       "denom": null,
       "url": "https://ttexchange.com/",
-      "crawled_at": "2026-12-27T22:16:41+08:00",
+      "crawled_at": "2026-12-27T22:26:42+08:00",
       "source_updated_at": null,
       "status": "ok"
     },
@@ -207,7 +207,7 @@
       "spread": 0.191,
       "denom": null,
       "url": "http://www.bbl.com.tw/exrate.asp",
-      "crawled_at": "2026-12-27T22:16:41+08:00",
+      "crawled_at": "2026-12-27T22:26:42+08:00",
       "source_updated_at": null,
       "status": "ok"
     }
