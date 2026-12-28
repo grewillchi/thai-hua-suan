@@ -1,9 +1,9 @@
 name: Fetch Thailand FX Rates
 
 on:
-  schedule:
+  #schedule:
     # UTC 00:17 ~ 13:17 = 台灣時間 (UTC+8) 08:17 ~ 21:17，每日共 15 次
-    - cron: "13 * * * *"
+    #- cron: "13 * * * *"
   workflow_dispatch:
 
 concurrency:
