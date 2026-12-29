@@ -1,118 +1,118 @@
 {
-  "updated_at": "2026-12-29T14:11:30+08:00",
-  "ok_count": 15,
+  "updated_at": "2026-12-29T15:11:29+08:00",
+  "ok_count": 16,
   "total_enabled": 16,
   "items": {
     "superrich_green": {
       "name": "Superrich綠色",
       "status": "ok",
-      "last_ok_at": "2026-12-29T14:11:30+08:00",
-      "last_attempt_at": "2026-12-29T14:11:30+08:00",
+      "last_ok_at": "2026-12-29T15:11:29+08:00",
+      "last_attempt_at": "2026-12-29T15:11:29+08:00",
       "error": null
     },
     "grandsuperrich": {
       "name": "Grandsuperrich",
       "status": "ok",
-      "last_ok_at": "2026-12-29T14:11:30+08:00",
-      "last_attempt_at": "2026-12-29T14:11:30+08:00",
+      "last_ok_at": "2026-12-29T15:11:29+08:00",
+      "last_attempt_at": "2026-12-29T15:11:29+08:00",
       "error": null
     },
     "linda_exchange": {
       "name": "Linda Exchange",
       "status": "ok",
-      "last_ok_at": "2026-12-29T14:11:30+08:00",
-      "last_attempt_at": "2026-12-29T14:11:30+08:00",
+      "last_ok_at": "2026-12-29T15:11:29+08:00",
+      "last_attempt_at": "2026-12-29T15:11:29+08:00",
       "error": null
     },
     "siam_exchange": {
       "name": "Siam Exchange",
-      "status": "stale",
-      "last_ok_at": "2026-12-29T13:11:29+08:00",
-      "last_attempt_at": "2026-12-29T14:11:30+08:00",
-      "error": "RuntimeError: Siam Exchange 所有端點皆失敗：HTTPConnectionPool(host='siamexchange.co.th', port=80): Max retries exceeded with url: /api/web/index.php?r=v1%2Fcurrency%2Flist (Caused by ConnectTimeoutError(<HTTPConnection(host='siamexchange.co.th', port=80) at 0x7f41b2b78950>, 'Connection to siamexchange.co.th timed out. (connect timeout=12)'))"
+      "status": "ok",
+      "last_ok_at": "2026-12-29T15:11:29+08:00",
+      "last_attempt_at": "2026-12-29T15:11:29+08:00",
+      "error": null
     },
     "happyrich_l02": {
       "name": "HappyRich (L02)",
       "status": "ok",
-      "last_ok_at": "2026-12-29T14:11:30+08:00",
-      "last_attempt_at": "2026-12-29T14:11:30+08:00",
+      "last_ok_at": "2026-12-29T15:11:29+08:00",
+      "last_attempt_at": "2026-12-29T15:11:29+08:00",
       "error": null
     },
     "vasuexchange": {
       "name": "Vasu Exchange",
       "status": "ok",
-      "last_ok_at": "2026-12-29T14:11:30+08:00",
-      "last_attempt_at": "2026-12-29T14:11:30+08:00",
+      "last_ok_at": "2026-12-29T15:11:29+08:00",
+      "last_attempt_at": "2026-12-29T15:11:29+08:00",
       "error": null
     },
     "ratchada": {
       "name": "Ratchada Exchange",
       "status": "ok",
-      "last_ok_at": "2026-12-29T14:11:30+08:00",
-      "last_attempt_at": "2026-12-29T14:11:30+08:00",
+      "last_ok_at": "2026-12-29T15:11:29+08:00",
+      "last_attempt_at": "2026-12-29T15:11:29+08:00",
       "error": null
     },
     "oh_rich": {
       "name": "OH! Rich",
       "status": "ok",
-      "last_ok_at": "2026-12-29T14:11:30+08:00",
-      "last_attempt_at": "2026-12-29T14:11:30+08:00",
+      "last_ok_at": "2026-12-29T15:11:29+08:00",
+      "last_attempt_at": "2026-12-29T15:11:29+08:00",
       "error": null
     },
     "xone": {
       "name": "Xone",
       "status": "ok",
-      "last_ok_at": "2026-12-29T14:11:30+08:00",
-      "last_attempt_at": "2026-12-29T14:11:30+08:00",
+      "last_ok_at": "2026-12-29T15:11:29+08:00",
+      "last_attempt_at": "2026-12-29T15:11:29+08:00",
       "error": null
     },
     "twelvevictory": {
       "name": "Twelvevictory",
       "status": "ok",
-      "last_ok_at": "2026-12-29T14:11:30+08:00",
-      "last_attempt_at": "2026-12-29T14:11:30+08:00",
+      "last_ok_at": "2026-12-29T15:11:29+08:00",
+      "last_attempt_at": "2026-12-29T15:11:29+08:00",
       "error": null
     },
     "k79": {
       "name": "k79",
       "status": "ok",
-      "last_ok_at": "2026-12-29T14:11:30+08:00",
-      "last_attempt_at": "2026-12-29T14:11:30+08:00",
+      "last_ok_at": "2026-12-29T15:11:29+08:00",
+      "last_attempt_at": "2026-12-29T15:11:29+08:00",
       "error": null
     },
     "superrich_orange": {
       "name": "Superrich Orange",
       "status": "ok",
-      "last_ok_at": "2026-12-29T14:11:30+08:00",
-      "last_attempt_at": "2026-12-29T14:11:30+08:00",
+      "last_ok_at": "2026-12-29T15:11:29+08:00",
+      "last_attempt_at": "2026-12-29T15:11:29+08:00",
       "error": null
     },
     "tt_exchange": {
       "name": "TTexchange",
       "status": "ok",
-      "last_ok_at": "2026-12-29T14:11:30+08:00",
-      "last_attempt_at": "2026-12-29T14:11:30+08:00",
+      "last_ok_at": "2026-12-29T15:11:29+08:00",
+      "last_attempt_at": "2026-12-29T15:11:29+08:00",
       "error": null
     },
     "bangkok_bank": {
       "name": "BangkokBank",
       "status": "ok",
-      "last_ok_at": "2026-12-29T14:11:30+08:00",
-      "last_attempt_at": "2026-12-29T14:11:30+08:00",
+      "last_ok_at": "2026-12-29T15:11:29+08:00",
+      "last_attempt_at": "2026-12-29T15:11:29+08:00",
       "error": null
     },
     "taiwan_bank_cash": {
       "name": "台灣銀行（現金）",
       "status": "ok",
-      "last_ok_at": "2026-12-29T14:11:30+08:00",
-      "last_attempt_at": "2026-12-29T14:11:30+08:00",
+      "last_ok_at": "2026-12-29T15:11:29+08:00",
+      "last_attempt_at": "2026-12-29T15:11:29+08:00",
       "error": null
     },
     "taiwan_bank_spot": {
       "name": "台灣銀行（即期）",
       "status": "ok",
-      "last_ok_at": "2026-12-29T14:11:30+08:00",
-      "last_attempt_at": "2026-12-29T14:11:30+08:00",
+      "last_ok_at": "2026-12-29T15:11:29+08:00",
+      "last_attempt_at": "2026-12-29T15:11:29+08:00",
       "error": null
     }
   }
