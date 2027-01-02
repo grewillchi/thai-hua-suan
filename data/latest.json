@@ -1,12 +1,12 @@
 {
-  "updated_at": "2027-01-02T09:11:22+08:00",
+  "updated_at": "2027-01-02T10:11:24+08:00",
   "base_currency": "TWD",
   "quote_currency": "THB",
   "total_series": 16,
   "ok_count": 16,
   "best_buy": {
-    "id": "superrich_green",
-    "name": "Superrich綠色",
+    "id": "linda_exchange",
+    "name": "Linda Exchange",
     "rate": 1.01
   },
   "best_sell": {
@@ -15,22 +15,6 @@
     "rate": 1.02
   },
   "rates": [
-    {
-      "id": "superrich_green",
-      "name": "Superrich綠色",
-      "category": "exchange",
-      "currency": "TWD",
-      "buy": 1.01,
-      "sell": 1.02,
-      "spread": 0.01,
-      "denom": null,
-      "url": "https://www.superrichthailand.com/#!/th/exchange",
-      "map_url": "https://maps.app.goo.gl/5tyved3gXkTKLLBu9",
-      "crawled_at": "2027-01-02T09:11:22+08:00",
-      "source_updated_at": null,
-      "data_source": null,
-      "status": "ok"
-    },
     {
       "id": "linda_exchange",
       "name": "Linda Exchange",
@@ -42,7 +26,7 @@
       "denom": null,
       "url": "https://www.lindaexchange.com/EN/exchange",
       "map_url": "https://www.google.com/maps/search/?api=1&query=Linda+Exchange+169+Pradipat+Rd+Bangkok",
-      "crawled_at": "2027-01-02T09:11:22+08:00",
+      "crawled_at": "2027-01-02T10:11:24+08:00",
       "source_updated_at": null,
       "data_source": null,
       "status": "ok"
@@ -58,24 +42,8 @@
       "denom": null,
       "url": "http://siamexchange.co.th/",
       "map_url": "https://www.google.com/maps/search/?api=1&query=Siam+Exchange+422/3+Phaya+Thai+Rd+Bangkok",
-      "crawled_at": "2027-01-02T09:11:22+08:00",
+      "crawled_at": "2027-01-02T10:11:24+08:00",
       "source_updated_at": "2026-12-30T12:36:42+08:00",
-      "data_source": null,
-      "status": "ok"
-    },
-    {
-      "id": "oh_rich",
-      "name": "OH! Rich",
-      "category": "exchange",
-      "currency": "TWD",
-      "buy": 1.01,
-      "sell": 1.02,
-      "spread": 0.01,
-      "denom": null,
-      "url": "https://www.ohrich.com/rate/",
-      "map_url": "https://www.google.com/maps/search/?api=1&query=OH+RiCH+Superrich+Sindhorn+Tower+1+Bangkok",
-      "crawled_at": "2027-01-02T09:11:22+08:00",
-      "source_updated_at": null,
       "data_source": null,
       "status": "ok"
     },
@@ -90,7 +58,23 @@
       "denom": null,
       "url": "https://www.twelvevictory.com/en/exchange",
       "map_url": "https://www.google.com/maps/search/?api=1&query=Twelve+Victory+Exchange+231+Pradipat+Rd+Bangkok",
-      "crawled_at": "2027-01-02T09:11:22+08:00",
+      "crawled_at": "2027-01-02T10:11:24+08:00",
+      "source_updated_at": null,
+      "data_source": null,
+      "status": "ok"
+    },
+    {
+      "id": "superrich_green",
+      "name": "Superrich綠色",
+      "category": "exchange",
+      "currency": "TWD",
+      "buy": 1.005,
+      "sell": 1.02,
+      "spread": 0.015,
+      "denom": null,
+      "url": "https://www.superrichthailand.com/#!/th/exchange",
+      "map_url": "https://maps.app.goo.gl/5tyved3gXkTKLLBu9",
+      "crawled_at": "2027-01-02T10:11:24+08:00",
       "source_updated_at": null,
       "data_source": null,
       "status": "ok"
@@ -106,8 +90,40 @@
       "denom": null,
       "url": "https://happyrich.co.th/rates?location=L02",
       "map_url": "https://www.google.com/maps/search/?api=1&query=HappyRich+Exchange+Suvarnabhumi+Airport+B1",
-      "crawled_at": "2027-01-02T09:11:22+08:00",
+      "crawled_at": "2027-01-02T10:11:24+08:00",
       "source_updated_at": "2026-12-31T19:39:07+08:00",
+      "data_source": null,
+      "status": "ok"
+    },
+    {
+      "id": "oh_rich",
+      "name": "OH! Rich",
+      "category": "exchange",
+      "currency": "TWD",
+      "buy": 1.005,
+      "sell": 1.02,
+      "spread": 0.015,
+      "denom": null,
+      "url": "https://www.ohrich.com/rate/",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=OH+RiCH+Superrich+Sindhorn+Tower+1+Bangkok",
+      "crawled_at": "2027-01-02T10:11:24+08:00",
+      "source_updated_at": null,
+      "data_source": null,
+      "status": "ok"
+    },
+    {
+      "id": "superrich_orange",
+      "name": "Superrich Orange",
+      "category": "exchange",
+      "currency": "TWD",
+      "buy": 1.005,
+      "sell": 1.02,
+      "spread": 0.015,
+      "denom": null,
+      "url": "https://www.superrich1965.com/en/exchange-rate",
+      "map_url": "https://maps.app.goo.gl/afKtm69hy7NYGCow8",
+      "crawled_at": "2027-01-02T10:11:24+08:00",
+      "source_updated_at": "2027-01-02T10:11:20+08:00",
       "data_source": null,
       "status": "ok"
     },
@@ -122,7 +138,7 @@
       "denom": null,
       "url": "https://rate.bot.com.tw/xrt?Lang=zh-TW",
       "map_url": "https://www.google.com/maps/search/?api=1&query=台灣銀行+總行+台北市重慶南路一段120號",
-      "crawled_at": "2027-01-02T09:11:22+08:00",
+      "crawled_at": "2027-01-02T10:11:24+08:00",
       "source_updated_at": "2027-01-01T21:05:00+08:00",
       "data_source": "HaoRate 匯率好工具 v3",
       "status": "ok"
@@ -138,7 +154,7 @@
       "denom": null,
       "url": "https://ratchadaexchange.shop/",
       "map_url": "https://www.google.com/maps/search/?api=1&query=Ratchada+Exchange+78/13+Pracha+Rat+Bamphen+Rd+Bangkok",
-      "crawled_at": "2027-01-02T09:11:22+08:00",
+      "crawled_at": "2027-01-02T10:11:24+08:00",
       "source_updated_at": null,
       "data_source": null,
       "status": "ok"
@@ -154,7 +170,7 @@
       "denom": null,
       "url": "https://www.grandsuperrich.com/",
       "map_url": "https://maps.app.goo.gl/ERhYXjmEssqd5Pvo7",
-      "crawled_at": "2027-01-02T09:11:22+08:00",
+      "crawled_at": "2027-01-02T10:11:24+08:00",
       "source_updated_at": null,
       "data_source": null,
       "status": "ok"
@@ -170,7 +186,7 @@
       "denom": null,
       "url": "https://www.vasuexchange.co.th/",
       "map_url": "https://www.google.com/maps/search/?api=1&query=Vasu+Exchange+Sukhumvit+Soi+7/1+Bangkok",
-      "crawled_at": "2027-01-02T09:11:22+08:00",
+      "crawled_at": "2027-01-02T10:11:24+08:00",
       "source_updated_at": "2026-12-30T12:33:00+08:00",
       "data_source": null,
       "status": "ok"
@@ -186,24 +202,8 @@
       "denom": null,
       "url": "https://www.x-one.co.th/",
       "map_url": "https://www.google.com/maps/search/?api=1&query=X-One+Currency+Exchange+149/7+Surawong+Rd+Bangkok",
-      "crawled_at": "2027-01-02T09:11:22+08:00",
+      "crawled_at": "2027-01-02T10:11:24+08:00",
       "source_updated_at": null,
-      "data_source": null,
-      "status": "ok"
-    },
-    {
-      "id": "superrich_orange",
-      "name": "Superrich Orange",
-      "category": "exchange",
-      "currency": "TWD",
-      "buy": 0.995,
-      "sell": 1.02,
-      "spread": 0.025,
-      "denom": null,
-      "url": "https://www.superrich1965.com/en/exchange-rate",
-      "map_url": "https://maps.app.goo.gl/afKtm69hy7NYGCow8",
-      "crawled_at": "2027-01-02T09:11:22+08:00",
-      "source_updated_at": "2027-01-01T09:52:18+08:00",
       "data_source": null,
       "status": "ok"
     },
@@ -218,7 +218,7 @@
       "denom": null,
       "url": "https://www.k79exchange.com/",
       "map_url": "https://www.google.com/maps/search/?api=1&query=K79+Exchange+2063+Sukhumvit+Rd+Bangkok",
-      "crawled_at": "2027-01-02T09:11:22+08:00",
+      "crawled_at": "2027-01-02T10:11:24+08:00",
       "source_updated_at": null,
       "data_source": null,
       "status": "ok"
@@ -234,7 +234,7 @@
       "denom": null,
       "url": "https://ttexchange.com/",
       "map_url": "https://www.google.com/maps/search/?api=1&query=T.T.+Currency+Exchange+Pattaya+Headquarters",
-      "crawled_at": "2027-01-02T09:11:22+08:00",
+      "crawled_at": "2027-01-02T10:11:24+08:00",
       "source_updated_at": null,
       "data_source": null,
       "status": "ok"
@@ -250,7 +250,7 @@
       "denom": null,
       "url": "https://rate.bot.com.tw/xrt?Lang=zh-TW",
       "map_url": "https://www.google.com/maps/search/?api=1&query=台灣銀行+總行+台北市重慶南路一段120號",
-      "crawled_at": "2027-01-02T09:11:22+08:00",
+      "crawled_at": "2027-01-02T10:11:24+08:00",
       "source_updated_at": "2027-01-01T21:05:00+08:00",
       "data_source": "HaoRate 匯率好工具 v3",
       "status": "ok"
@@ -266,7 +266,7 @@
       "denom": null,
       "url": "http://www.bbl.com.tw/exrate.asp",
       "map_url": "https://www.google.com/maps/search/?api=1&query=盤谷銀行+台北分行+台北市松江路121號",
-      "crawled_at": "2027-01-02T09:11:22+08:00",
+      "crawled_at": "2027-01-02T10:11:24+08:00",
       "source_updated_at": null,
       "data_source": null,
       "status": "ok"
